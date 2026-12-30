@@ -26,7 +26,7 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
   Channel verifies each Intent's Cap for exactly that action.
   `register_actions` refuses a registry with `require_cap=False`. Locked
   by `tests/test_channel_actions.py`.
-- The `channel` extra pins ux-channel main `c3fe7c5` (#69, #76). CI
+- The `channel` extra pins ux-channel main `e328c61` (#69, #76). CI
   installs it. Examples dispatch through a dev Channel with minted Caps.
 
 ### Changed
@@ -39,6 +39,10 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
 
 ### Fixed
 
+- A scene whose Peer script arrives late is mounted, and it starts with
+  the graph that was applied last. This comes with the ux-channel that the
+  `channel` extra pins now (#483, #485 there). Locked by
+  `tests/test_late_peer.py`.
 - three.js Peer renders every mesh node of a Plan, not only the first
   (mount, update, pick and auto-spin are per mesh). The Peer is now
   executed under node in `tests/test_threejs_peer_exec.py`.

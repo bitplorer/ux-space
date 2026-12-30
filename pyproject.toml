@@ -29,9 +29,9 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-# ux-channel main with ctx.verified (#69) and args-free ctx.principal (#76).
+# ux-channel main with ctx.verified (#69), args-free ctx.principal (#76) and late adapters (#483, #485).
 channel = [
-  "ux-channel @ git+https://github.com/bitplorer/ux-channel@c3fe7c5e627e2568ac5a84f9660227a768d65fb5#subdirectory=python",
+  "ux-channel @ git+https://github.com/bitplorer/ux-channel@e328c6120760baec2f9df16538158d93c1fb25fd#subdirectory=python",
 ]
 dev = ["pytest>=8"]
 
