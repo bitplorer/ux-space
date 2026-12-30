@@ -36,6 +36,7 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
   host whose Peer script is still loading, and dropped the call. The
   props on the host now follow the scene too. `APPLY_METHOD` and
   `CONTRACT["apply.method"]` are gone; `OP_APPLY` is `bridge.update`.
+- The install lines use GitHub, because the packages are not on PyPI yet.
 
 ### Fixed
 

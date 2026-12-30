@@ -5,7 +5,7 @@ Day-1 path: **Graph → Channel action `space.apply` → Channel Result → Peer
 ## 1. In-process Channel
 
 ```bash
-pip install 'ux-space[channel]'
+pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"
 PYTHONPATH=. python examples/day1/plan.py
 ```
 
@@ -16,7 +16,7 @@ Boots a dev Channel, registers the `space.*` actions, mints a Cap for
 ## 2. Channel.boot (optional extra)
 
 ```bash
-pip install 'ux-space[channel]' fastapi uvicorn
+pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git" fastapi uvicorn
 PYTHONPATH=. uvicorn examples.day1.app:app --host 127.0.0.1 --port 8080
 ```
 

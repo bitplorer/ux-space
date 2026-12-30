@@ -1,6 +1,6 @@
 """Day-1: one graph → Channel action ``space.apply`` → Channel-shaped Result.
 
-    pip install 'ux-space[channel]'
+    pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"
     PYTHONPATH=. python examples/day1/plan.py
 
 Boots an in-process dev Channel, mints a Cap for ``space.apply`` and

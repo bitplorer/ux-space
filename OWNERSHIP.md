@@ -116,7 +116,7 @@ app / compose  →  ux_space.wire  →  ux_channel  (Channel.boot, mount_channel
 ```
 
 `ux_space.wire` is **off** `ux_space.__all__`. Optional extra:
-`pip install 'ux-space[channel]'`.
+`pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"`.
 
 ## 5. Forbidden
 

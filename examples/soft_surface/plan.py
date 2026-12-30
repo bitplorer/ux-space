@@ -1,6 +1,6 @@
 """Soft-surface leftover tour: public space() / Graph + Cap-gated apply.
 
-    pip install 'ux-space[channel]'
+    pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"
     PYTHONPATH=. python examples/soft_surface/plan.py
 
 Soft 2–5 leftovers on the day-1 spine. Running it boots an in-process dev

@@ -1,6 +1,6 @@
 """Day-1 Channel.boot demo. Isolation: Channel only through ux_space.wire.
 
-    pip install 'ux-space[channel]' fastapi uvicorn
+    pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git" fastapi uvicorn
     PYTHONPATH=. uvicorn examples.day1.app:app --host 127.0.0.1 --port 8080
 
 Cap mint stays Channel (`ch.control`). This Soft applies the graph.

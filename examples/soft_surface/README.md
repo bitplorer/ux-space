@@ -21,7 +21,7 @@ parked. `features/` stays empty.
 ## 1. In-process Channel
 
 ```bash
-pip install 'ux-space[channel]'
+pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"
 PYTHONPATH=. python examples/soft_surface/plan.py
 ```
 
@@ -33,7 +33,7 @@ of an Intent without a Cap. The token is not copied onto Result ops
 ## 2. Channel.boot (optional extra)
 
 ```bash
-pip install 'ux-space[channel]' fastapi uvicorn
+pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git" fastapi uvicorn
 PYTHONPATH=. uvicorn examples.soft_surface.app:app --host 127.0.0.1 --port 8080
 ```
 

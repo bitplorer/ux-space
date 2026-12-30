@@ -53,8 +53,10 @@ Seat: **Python Plan / Ops → Channel Result → thin Peer apply.**
 
 ## 2. Five minutes
 
+Install from GitHub: the packages are not on PyPI yet.
+
 ```bash
-pip install ux-space
+pip install "ux-space @ git+https://github.com/bitplorer/ux-space.git"
 # or from this tree:
 pip install -e .
 ```
