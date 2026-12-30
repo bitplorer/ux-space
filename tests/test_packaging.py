@@ -34,7 +34,7 @@ class PackagingTests(unittest.TestCase):
         self.assertIn('version = "0.1.0a1"', text)
         self.assertIn('requires-python = ">=3.14"', text)
         self.assertIn("Programming Language :: Python :: 3.14", text)
-        self.assertIn("ux-channel @ git+https://github.com/bitplorer/ux-channel@e328c6120760baec2f9df16538158d93c1fb25fd", text)
+        self.assertIn("ux-channel @ git+https://github.com/bitplorer/ux-channel@cea247a632f7e3545301b95696e8ff423de4f266", text)
         self.assertNotIn("Programming Language :: Python :: 3.10", text)
         self.assertNotIn("Programming Language :: Python :: 3.11", text)
         self.assertNotIn("Programming Language :: Python :: 3.12", text)

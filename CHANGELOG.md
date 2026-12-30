@@ -26,7 +26,7 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
   Channel verifies each Intent's Cap for exactly that action.
   `register_actions` refuses a registry with `require_cap=False`. Locked
   by `tests/test_channel_actions.py`.
-- The `channel` extra pins ux-channel main `e328c61` (#69, #76). CI
+- The `channel` extra pins ux-channel main `cea247a` (#69, #76). CI
   installs it. Examples dispatch through a dev Channel with minted Caps.
 
 ### Changed
