@@ -187,6 +187,7 @@
   }
 
   global.uxBridge.register("ux-space", {
+    fills: true, // a paint keeps the canvas, and new props go to update
     mount: function (el, props) {
       setState(el, "loading");
       return loadThree().then(function (THREE) {

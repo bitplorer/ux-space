@@ -263,6 +263,33 @@ if three.js or a model did not load. So a still image can stand there until the 
 [data-channel-bridge-package="ux-space"]:not([data-space-state="ready"]) { background: url(/still.webp) center / contain no-repeat }
 ```
 
+## In a ux-compose app
+
+Add `Channel.optional(bridge=True), Space()` to `document.use(...)` in `document.py`
+(`from ux_space.document import Space`). Then the graph is one more thing that a component renders:
+
+```python
+from ux_compose import Component, MorphState, action, div, update_with
+from ux_space import host_attrs, space
+
+
+class Stage(Component):
+    id = "stage"
+    up = MorphState(False)
+
+    def render(self):
+        graph = space("stage").host("stage-3d").stage(ease=900)
+        graph.node("hero", shape="box", position=(0, 1 if self.up else 0, 0))
+        return div(div(**host_attrs(graph)), id=self.id)
+
+    @action(caps=())
+    def lift(self):
+        self.up = not self.up
+        return update_with(self)
+```
+
+No op is needed: the repaint keeps the canvas, and the box glides.
+
 ## Runnable composition
 
 [examples/soft_surface/plan.py](../../examples/soft_surface/plan.py)

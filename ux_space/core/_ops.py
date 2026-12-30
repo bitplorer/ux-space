@@ -271,6 +271,22 @@ def to_result(
     return result
 
 
+def host_attrs(graph: Any, *, host: str | None = None) -> dict[str, str]:
+    """The attributes that make an element the host of ``graph``, for a ux-dom tag.
+
+    ``div(**host_attrs(graph))``. Painted again with another graph, the Peer goes to that one.
+    """
+    plan = _as_plan(graph)
+    host = host or plan["graph"].get("host")
+    if not host:
+        raise ValueError("host_attrs() needs host= or graph.host")
+    return {
+        "data-channel-bridge-id": host,
+        "data-channel-bridge-package": PACKAGE,
+        "data-channel-bridge-props": json.dumps({"plan": plan}, separators=(",", ":")),
+    }
+
+
 def host_html(
     host: str,
     *,

@@ -19,12 +19,15 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
 
 - Soft 11: `Graph.stage(background=, shadows=, reflections=, ease=)`, `turn=` on
   `node` and `gltf`, `intensity=` on `light`. Additive IR v1.
+- `ux_space.document.Space`, a ux-dom `Document` plugin, and `host_attrs(graph)`: a graph
+  in a ux-compose component.
 - three.js Peer: `data-space-state` on the host (`loading`, `ready`, `error`).
 
 ### Changed
 
 - three.js Peer: three 0.160.0 and its GLTFLoader are in the package
   (`peers/threejs/vendor/`). No CDN, no script from a `blob:`.
+- three.js Peer: a repaint around its host keeps the canvas and applies the new plan.
 - three.js Peer: draws only when something changes and never off screen, and
   does not spin for a visitor who asked for reduced motion.
 
