@@ -232,7 +232,10 @@
           if (!running) return;
           var passed = last === null ? 0 : Math.min((ms - last) / 1000, 0.1);
           clock += passed;
-          stepGlides();
+          if (Object.keys(glides).length) {
+            stepGlides();
+            fitShadows();
+          }
           var moves = turnObjects(passed) || Object.keys(glides).length > 0;
           renderer.render(scene, camera);
           last = moves && visible ? ms : null;
@@ -383,6 +386,7 @@
         function fitShadows() {
           if (floor) floor.visible = !!stage.shadows;
           if (!stage.shadows) return;
+          scene.updateMatrixWorld(); // expandByObject reads the parents' matrices as they are
           var box = new THREE.Box3();
           scene.children.forEach(function (o) {
             if (o === floor || o.isLight) return;

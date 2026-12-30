@@ -29,6 +29,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+# For ux_space.document. The same commit as ux-compose main.
+document = ["ux-dom @ git+https://github.com/bitplorer/ux-dom.git@7a3489941c47af2c587dda1ab4887dde91a8003d"]
 # ux-channel main with ctx.verified (#69) and args-free ctx.principal (#76).
 channel = [
   "ux-channel @ git+https://github.com/bitplorer/ux-channel@c3fe7c5e627e2568ac5a84f9660227a768d65fb5#subdirectory=python",
