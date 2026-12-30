@@ -53,6 +53,7 @@ Rejected examples from tests: `icosahedron`, `torusKnot`, `dodecahedron`,
 | `scale` | number or `[x, y, z]` | 4 | no |
 | `material` | object, see below | 4, 8, 9 | no |
 | `pickable` | bool | 6 | no |
+| `turn` | `{speed, limit?}`, see [Stage](#stage-graphstage) | 11 | no |
 
 `pickable` absent by default (`tests/test_soft6_pick_hit.py`).
 `pickable="yes"` / `1` fail closed.
@@ -90,6 +91,7 @@ Rejected examples from tests: `icosahedron`, `torusKnot`, `dodecahedron`,
 | `id` | non-empty str | 3 |
 | `light` | `ambient` (default) or `directional` | 3 |
 | `color` | non-empty str | 3 |
+| `intensity` | number, 0 or more (`ambient` 0.5, `directional` 1) | 11 |
 | `position` | `[x, y, z]` | 3 |
 
 No `rotation` / `scale` / `material` / `pickable` on lights.
@@ -99,10 +101,27 @@ No `rotation` / `scale` / `material` / `pickable` on lights.
 | `kind` | Required | Optional | Soft |
 |--------|----------|----------|------|
 | `texture` | `id`, `src` | — | 9 |
-| `gltf` | `id`, `src` | `position`, `rotation`, `scale` | 9 |
+| `gltf` | `id`, `src` | `position`, `rotation`, `scale`, `turn` | 9, 11 |
 
 `src` must be http(s), root-relative (`/…`), or a schemeless relative
 path. Other schemes fail closed (`tests/test_soft9_loaders.py`).
+
+## Stage (`graph.stage`)
+
+Soft 11. Optional, for the whole graph. Absent: everything looks as before.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `background` | CSS color or `"transparent"` | absent is `#0b1020` |
+| `shadows` | bool | soft shadows of the `directional` lights, on the nodes and on a floor under them |
+| `reflections` | bool | a plain bright room, seen in what is shiny |
+| `ease` | ms, 0 or more | a later Plan's position, rotation, scale and camera are reached in this time |
+
+`turn` on a mesh or `gltf` node: `speed` is radians each second around the upright axis. With `limit`
+(radians) it goes back and forth between `-limit` and `limit`; without, it goes round.
+
+For a visitor who asked for reduced motion the Peer neither turns nor eases.
+`peers/canvas` ignores these fields.
 
 ## Graph host
 

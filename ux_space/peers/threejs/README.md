@@ -1,10 +1,14 @@
 # peers/threejs
 
-Thin Channel bridge adapter. CDN three.js is OK for day-1.
+Thin Channel bridge adapter. three.js is in `vendor/`: nothing comes from another site.
 
 - **Register:** `uxBridge.register("ux-space", { mount, update, call })`
 - **Not:** `uxBridge.register("three", …)` (Channel demo package name)
-- **Loads:** `three@0.160.0` UMD from jsDelivr when `THREE` is absent
+- **Loads:** `three@0.160.0` from `vendor/` beside this script when `THREE` is absent, so serve the folder
+  with its `vendor/`. A page with `script-src 'self'` runs it. A model with pictures inside also needs
+  `blob:` in `connect-src` and `img-src`.
+- **Says:** `data-space-state` on the host: `loading`, `ready` or `error`
+- **Draws:** only when something changes, and never off screen
 - **Applies:** Plan IR `graph.nodes` via a thin geometry map
   (Soft 2 leftover: `box` / `sphere` / `plane` / `cylinder` — not the catalog)
   and optional Soft 3 camera/light kinds (`perspective` / `ambient` /
@@ -17,6 +21,7 @@ Thin Channel bridge adapter. CDN three.js is OK for day-1.
   standard}` — `standard` → MeshStandardMaterial (`metalness` /
   `roughness`). Soft 9 leftover: texture / gltf nodes. TextureLoader
   + r160 JSM GLTFLoader stay inside this adapter (not a public API dump).
+  Soft 11: `graph.stage`, `turn` and light `intensity`.
   `material.map` is a texture node id. Load rides Cap-gated `apply`.
   Soft 10 leftover: thin additive `cone` / `torus` (`ConeGeometry` /
   `TorusGeometry`). Soft 2 names KEEP. Not the catalog.

@@ -23,6 +23,14 @@
  *   new pointer stack.
  * Soft 7 leftover: camera orbit / pan / zoom fields + Cap-gated
  *   call methods. Thin spherical pose — not a controls catalog.
+ * Soft 11: graph.stage {background, shadows, reflections, ease}, node
+ *   turn {speed, limit}, light intensity. The host element says
+ *   data-space-state="loading|ready|error". It draws only when something
+ *   changes, and never off screen.
+ *
+ * vendor/ holds three@0.160.0: build/three.module.min.js,
+ *   examples/jsm/loaders/GLTFLoader.js and its BufferGeometryUtils.js,
+ *   with the import paths made relative.
  */
 (function (global) {
   "use strict";
@@ -31,32 +39,20 @@
     return;
   }
 
-  var THREE_CDN =
-    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
-  var GLTF_CDN =
-    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
-  var BGU_CDN =
-    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js";
+  // The folder of this script. It is known only while the script itself runs.
+  var script = global.document && global.document.currentScript;
+  var VENDOR = (script && script.src ? script.src.replace(/[^/]*$/, "") : "/ux-space/") + "vendor/";
   var loading = null;
   var gltfLoading = null;
 
   function loadThree() {
     if (global.THREE) return Promise.resolve(global.THREE);
-    if (loading) return loading;
-    loading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = THREE_CDN;
-      s.async = true;
-      s.onload = function () {
-        if (!global.THREE) reject(new Error("THREE global missing after load"));
-        else resolve(global.THREE);
-      };
-      s.onerror = function () {
+    if (!loading) {
+      loading = import(VENDOR + "three.module.min.js").catch(function (err) {
         loading = null;
-        reject(new Error("Failed to load three.js CDN"));
-      };
-      document.head.appendChild(s);
-    });
+        throw err;
+      });
+    }
     return loading;
   }
 
@@ -74,57 +70,26 @@
 
   function loadGltfLoader(THREE) {
     if (THREE.GLTFLoader) return Promise.resolve(THREE.GLTFLoader);
-    if (gltfLoading) return gltfLoading;
-    // JSM addon onto the day-1 UMD THREE global — not a second Three instance
-    // and not a public GLTFLoader dump.
-    function threeShimUrl() {
-      var keys = [];
-      for (var k in THREE) {
-        if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k)) keys.push(k);
-      }
-      var shim =
-        "const T = globalThis.THREE;\n" +
-        keys
-          .map(function (k) {
-            return "export const " + k + " = T." + k + ";";
-          })
-          .join("\n") +
-        "\nexport default T;\n";
-      return URL.createObjectURL(new Blob([shim], { type: "text/javascript" }));
-    }
-    function asThreeModule(src, shimUrl) {
-      return src.replace(/from\s+['"]three['"]/g, "from '" + shimUrl + "'");
-    }
-    gltfLoading = Promise.all([
-      fetch(GLTF_CDN).then(function (res) {
-        if (!res.ok) throw new Error("Failed to load GLTFLoader");
-        return res.text();
-      }),
-      fetch(BGU_CDN).then(function (res) {
-        if (!res.ok) throw new Error("Failed to load BufferGeometryUtils");
-        return res.text();
-      }),
-    ]).then(function (texts) {
-      var shimUrl = threeShimUrl();
-      var bguUrl = URL.createObjectURL(
-        new Blob([asThreeModule(texts[1], shimUrl)], { type: "text/javascript" })
+    if (!gltfLoading) {
+      gltfLoading = import(VENDOR + "GLTFLoader.js").then(
+        function (mod) {
+          return mod.GLTFLoader;
+        },
+        function (err) {
+          gltfLoading = null;
+          throw err;
+        }
       );
-      var gltfSrc = asThreeModule(texts[0], shimUrl).replace(
-        /from\s+['"]\.\.\/utils\/BufferGeometryUtils\.js['"]/g,
-        "from '" + bguUrl + "'"
-      );
-      return import(URL.createObjectURL(new Blob([gltfSrc], { type: "text/javascript" })));
-    })
-      .then(function (mod) {
-        if (!mod || !mod.GLTFLoader) throw new Error("GLTFLoader missing after load");
-        THREE.GLTFLoader = mod.GLTFLoader;
-        return THREE.GLTFLoader;
-      })
-      .catch(function (err) {
-        gltfLoading = null;
-        throw err;
-      });
+    }
     return gltfLoading;
+  }
+
+  function setState(el, state) {
+    if (el.setAttribute) el.setAttribute("data-space-state", state);
+  }
+
+  function stageOf(plan) {
+    return ((plan && plan.graph) || plan || {}).stage || {};
   }
 
   function allNodes(plan) {
@@ -213,22 +178,17 @@
     return (node.material && node.material.color) || node.color || "#6366f1";
   }
 
-  function applyRotation(obj, rotation) {
-    if (!rotation) return;
-    obj.rotation.set(rotation[0], rotation[1], rotation[2]);
-  }
-
-  function applyScale(obj, scale) {
-    if (scale == null) return;
-    if (typeof scale === "number") {
-      obj.scale.set(scale, scale, scale);
-    } else {
-      obj.scale.set(scale[0], scale[1], scale[2]);
-    }
+  // position, rotation and scale as nine numbers. What the node does not say stays as in `last`.
+  function poseOf(node, last) {
+    var scale = typeof node.scale === "number" ? [node.scale, node.scale, node.scale] : node.scale;
+    return (node.position || last.slice(0, 3))
+      .concat(node.rotation || last.slice(3, 6))
+      .concat(scale || last.slice(6, 9));
   }
 
   global.uxBridge.register("ux-space", {
     mount: function (el, props) {
+      setState(el, "loading");
       return loadThree().then(function (THREE) {
         props = props || {};
         var plan = props.plan || props;
@@ -239,7 +199,6 @@
         var height = el.clientHeight || 360;
 
         var scene = new THREE.Scene();
-        scene.background = new THREE.Color("#0b1020");
 
         var camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
         camera.position.set(0, 0.35, 4.2);
@@ -253,11 +212,223 @@
         el.innerHTML = "";
         el.appendChild(renderer.domElement);
 
+        // Drawing. A frame is asked for by a change, and by a frame after which something still moves.
+        var running = true;
+        var queued = false;
+        var visible = true;
+        var last = null;
+        var clock = 0; // seconds in which this was on screen and moving
+        var calm = global.matchMedia ? global.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+        function requestFrame() {
+          if (queued || !running || !visible) return;
+          queued = true;
+          requestAnimationFrame(frame);
+        }
+
+        function frame(ms) {
+          queued = false;
+          if (!running) return;
+          var passed = last === null ? 0 : Math.min((ms - last) / 1000, 0.1);
+          clock += passed;
+          stepGlides();
+          var moves = turnObjects(passed) || Object.keys(glides).length > 0;
+          renderer.render(scene, camera);
+          last = moves && visible ? ms : null;
+          if (moves) requestFrame();
+        }
+
+        // Glides: numbers that go from where they are to where a later Plan wants them.
+        var ease = 0; // seconds
+        var glides = {};
+        var poses = {};
+
+        function glide(key, to, write) {
+          var from = poses[key];
+          if (glides[key] && glides[key].to.join() === to.join()) return;
+          delete glides[key];
+          if (from && ease && !calm.matches && from.join() !== to.join()) {
+            glides[key] = { from: from.slice(), to: to, start: clock, write: write };
+          } else {
+            poses[key] = to;
+            write(to);
+          }
+          requestFrame();
+        }
+
+        function stepGlides() {
+          for (var key in glides) {
+            var g = glides[key];
+            var t = calm.matches ? 1 : Math.min((clock - g.start) / ease, 1);
+            var k = t * t * (3 - 2 * t);
+            poses[key] = t === 1 ? g.to : g.from.map(function (v, i) { return v + (g.to[i] - v) * k; });
+            g.write(poses[key]);
+            if (t === 1) delete glides[key];
+          }
+        }
+
+        function forget(key) {
+          delete glides[key];
+          delete poses[key];
+        }
+
+        // Objects: one entry has { object, node, pose, idle }. Its turn comes on top of its pose.
+        function placeObject(entry) {
+          var p = entry.pose;
+          var o = entry.object;
+          var turn = entry.node.turn;
+          var angle = 0;
+          if (turn && !calm.matches) {
+            angle = turn.limit ? turn.limit * Math.sin((clock * turn.speed) / turn.limit) : clock * turn.speed;
+          }
+          o.position.set(p[0], p[1], p[2]);
+          o.rotation.set(p[3] + entry.idle * 0.18, p[4] + entry.idle * 0.48 + angle, p[5]);
+          o.scale.set(p[6], p[7], p[8]);
+        }
+
+        function moveObject(key, entry) {
+          var known = (glides[key] && glides[key].to) || poses[key] || [0, 0, 0, 0, 0, 0, 1, 1, 1];
+          glide(key, poseOf(entry.node, known), function (pose) {
+            entry.pose = pose;
+            placeObject(entry);
+          });
+        }
+
+        // A mesh for which the Plan gives neither rotation nor turn spins, as it always did.
+        function turnObjects(passed) {
+          var any = false;
+          if (calm.matches) passed = 0;
+          for (var id in meshes) {
+            var entry = meshes[id];
+            var idles = !entry.node.rotation && !entry.node.turn;
+            entry.idle = idles ? entry.idle + passed : 0;
+            if (idles || entry.node.turn) any = true;
+            placeObject(entry);
+          }
+          for (var gid in gltfObjs) {
+            if (!gltfObjs[gid].object || !gltfObjs[gid].node.turn) continue;
+            any = true;
+            placeObject(gltfObjs[gid]);
+          }
+          return any && !calm.matches;
+        }
+
+        // Loading: the host is ready when everything of the first Plan is there.
+        var pending = 1;
+        var failed = false;
+
+        function loaded(problem) {
+          if (!running) return;
+          if (problem) {
+            failed = true;
+            console.warn("[ux-space] " + problem);
+          }
+          pending--;
+          fitShadows();
+          requestFrame();
+          if (failed) setState(el, "error");
+          else if (!pending) setState(el, "ready");
+        }
+
+        // Stage: what is behind, around and under the nodes.
+        var stage = {};
+        var room = null;
+        var floor = null;
+
+        function applyStage(next) {
+          stage = stageOf(next);
+          ease = (stage.ease || 0) / 1000;
+          var color = stage.background || "#0b1020";
+          scene.background = color === "transparent" ? null : new THREE.Color(color);
+          if (stage.reflections && !room) room = makeRoom();
+          scene.environment = stage.reflections ? room.texture : null;
+          renderer.toneMapping = stage.reflections ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+          renderer.shadowMap.enabled = !!stage.shadows;
+          renderer.shadowMap.type = THREE.VSMShadowMap;
+        }
+
+        // A plain room with bright panels, seen only in what is shiny.
+        function makeRoom() {
+          var around = new THREE.Scene();
+          function panel(level, size, at) {
+            var mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+            mat.color.setScalar(level);
+            var mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), mat);
+            mesh.position.set(at[0], at[1], at[2]);
+            around.add(mesh);
+          }
+          panel(0.45, [20, 12, 20], [0, 0, 0]);
+          panel(9, [6, 0.1, 5], [-3, 5.8, 1]);
+          panel(5, [0.1, 5, 4], [-9.8, 1, 3]);
+          panel(3, [0.1, 6, 3], [9.8, 1, -2]);
+          panel(4, [5, 3, 0.1], [2, 2, 9.8]);
+          var maker = new THREE.PMREMGenerator(renderer);
+          var made = maker.fromScene(around, 0.04);
+          maker.dispose();
+          around.children.forEach(function (m) {
+            m.geometry.dispose();
+            m.material.dispose();
+          });
+          return made;
+        }
+
+        function eachMesh(object, visit) {
+          object.traverse(function (o) {
+            if (o.isMesh) visit(o);
+          });
+        }
+
+        // The lights see all of the nodes, and the shadow falls on a floor under the lowest one.
+        function fitShadows() {
+          if (floor) floor.visible = !!stage.shadows;
+          if (!stage.shadows) return;
+          var box = new THREE.Box3();
+          scene.children.forEach(function (o) {
+            if (o === floor || o.isLight) return;
+            eachMesh(o, function (m) {
+              // What cannot be seen, such as a pickable helper, has no shadow.
+              m.castShadow = m.material.opacity !== 0;
+              m.receiveShadow = m.castShadow;
+              if (m.castShadow) box.expandByObject(m);
+            });
+          });
+          if (box.isEmpty()) return;
+          var ball = box.getBoundingSphere(new THREE.Sphere());
+          var r = ball.radius * 1.2;
+          if (!floor) {
+            floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.16 }));
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+          }
+          floor.position.set(ball.center.x, box.min.y, ball.center.z);
+          floor.scale.setScalar(r * 20);
+          lightObjs.forEach(function (light) {
+            if (!light.isDirectionalLight) return;
+            var far = light.userData.from;
+            light.castShadow = true;
+            light.position.set(ball.center.x + far[0], ball.center.y + far[1], ball.center.z + far[2]);
+            light.target.position.copy(ball.center);
+            light.target.updateMatrixWorld();
+            var cam = light.shadow.camera;
+            var away = Math.hypot(far[0], far[1], far[2]);
+            cam.left = cam.bottom = -r;
+            cam.right = cam.top = r;
+            cam.near = away - r;
+            cam.far = away + r * 6;
+            cam.updateProjectionMatrix();
+            light.shadow.mapSize.set(1024, 1024);
+            light.shadow.radius = 6;
+            light.shadow.bias = -0.0006;
+          });
+        }
+
         var lightObjs = [];
 
         function clearLights() {
           for (var i = 0; i < lightObjs.length; i++) {
             scene.remove(lightObjs[i]);
+            if (lightObjs[i].dispose) lightObjs[i].dispose();
           }
           lightObjs = [];
         }
@@ -269,6 +440,7 @@
             var amb = new THREE.AmbientLight(0xffffff, 0.5);
             var key = new THREE.DirectionalLight(0xffffff, 1.0);
             key.position.set(3, 4, 5);
+            key.userData.from = [3, 4, 5];
             scene.add(amb);
             scene.add(key);
             lightObjs.push(amb, key);
@@ -279,14 +451,12 @@
             var color = ln.color || "#ffffff";
             var obj;
             if (ln.light === "directional") {
-              obj = new THREE.DirectionalLight(color, 1.0);
-              if (ln.position) {
-                obj.position.set(ln.position[0], ln.position[1], ln.position[2]);
-              } else {
-                obj.position.set(3, 4, 5);
-              }
+              obj = new THREE.DirectionalLight(color, ln.intensity != null ? ln.intensity : 1.0);
+              var from = ln.position || [3, 4, 5];
+              obj.position.set(from[0], from[1], from[2]);
+              obj.userData.from = from;
             } else {
-              obj = new THREE.AmbientLight(color, 0.5);
+              obj = new THREE.AmbientLight(color, ln.intensity != null ? ln.intensity : 0.5);
             }
             scene.add(obj);
             lightObjs.push(obj);
@@ -307,11 +477,15 @@
           var polar = orbit.polar != null ? orbit.polar : Math.PI / 2;
           var tx = pan.x != null ? pan.x : 0;
           var ty = pan.y != null ? pan.y : 0;
-          var x = tx + distance * Math.sin(polar) * Math.sin(azimuth);
-          var y = ty + distance * Math.cos(polar);
-          var z = distance * Math.sin(polar) * Math.cos(azimuth);
-          camera.position.set(x, y, z);
-          camera.rotation.set(polar - Math.PI / 2, azimuth, 0);
+          forget("camera-pose");
+          glide("camera-orbit", [azimuth, polar, tx, ty, distance], function (v) {
+            camera.position.set(
+              v[2] + v[4] * Math.sin(v[1]) * Math.sin(v[0]),
+              v[3] + v[4] * Math.cos(v[1]),
+              v[4] * Math.sin(v[1]) * Math.cos(v[0])
+            );
+            camera.rotation.set(v[1] - Math.PI / 2, v[0], 0);
+          });
         }
 
         function applyCameraNode(next) {
@@ -321,16 +495,15 @@
             applyCameraControl(cam);
             return;
           }
-          if (cam.position) {
-            camera.position.set(cam.position[0], cam.position[1], cam.position[2]);
-          }
-          applyRotation(camera, cam.rotation);
+          var pose = glides["camera-pose"] ? glides["camera-pose"].to : poses["camera-pose"];
+          forget("camera-orbit");
+          glide("camera-pose", poseOf(cam, pose || [0, 0.35, 4.2, 0, 0, 0, 1, 1, 1]), function (v) {
+            camera.position.set(v[0], v[1], v[2]);
+            camera.rotation.set(v[3], v[4], v[5]);
+          });
         }
 
-        applyCameraNode(plan);
-        applyLights(plan);
-
-        // One entry per mesh node id: { mesh, mat, shape, node, authoredRotation }.
+        // One entry per mesh node id: { object, mat, shape, node, pose, idle }.
         var meshes = {};
 
         function isBasicMaterial(n) {
@@ -367,7 +540,7 @@
                 opacity: opacity,
                 transparent: opacity < 1,
               });
-              entry.mat = entry.mesh.material = mat;
+              entry.mat = entry.object.material = mat;
             } else {
               mat.color.set(color);
               mat.opacity = opacity;
@@ -390,7 +563,7 @@
               opacity: stdOpacity,
               transparent: stdOpacity < 1,
             });
-            entry.mat = entry.mesh.material = mat;
+            entry.mat = entry.object.material = mat;
           } else {
             mat.color.set(color);
             mat.metalness = metalness;
@@ -434,15 +607,20 @@
             textures[tn.id] = { src: tn.src, texture: null };
             (function (id, src) {
               if (!isAllowedSrc(src)) return;
+              pending++;
               texLoader.load(
                 src,
                 function (tex) {
-                  if (!textures[id] || textures[id].src !== src) return;
-                  textures[id].texture = tex;
-                  for (var mid in meshes) applyMeshMaterial(meshes[mid], meshes[mid].node);
+                  if (textures[id] && textures[id].src === src) {
+                    textures[id].texture = tex;
+                    for (var mid in meshes) applyMeshMaterial(meshes[mid], meshes[mid].node);
+                  }
+                  loaded();
                 },
                 undefined,
-                function () {}
+                function () {
+                  loaded("texture " + id + " did not load: " + src);
+                }
               );
             })(tn.id, tn.src);
           }
@@ -458,12 +636,19 @@
           }
         }
 
-        function placeGltfObject(obj, gn) {
-          if (gn.position) {
-            obj.position.set(gn.position[0], gn.position[1], gn.position[2]);
-          }
-          applyRotation(obj, gn.rotation);
-          applyScale(obj, gn.scale);
+        function removeGltf(id) {
+          var object = gltfObjs[id].object;
+          delete gltfObjs[id];
+          forget("gltf-" + id);
+          if (!object) return;
+          scene.remove(object);
+          eachMesh(object, function (m) {
+            m.geometry.dispose();
+            [].concat(m.material).forEach(function (mat) {
+              for (var key in mat) if (mat[key] && mat[key].isTexture) mat[key].dispose();
+              mat.dispose();
+            });
+          });
         }
 
         function applyGltfNodes(next) {
@@ -474,46 +659,43 @@
             keep[gn.id] = true;
             var prev = gltfObjs[gn.id];
             if (prev && prev.src === gn.src) {
-              if (prev.object) placeGltfObject(prev.object, gn);
+              prev.node = gn;
+              if (prev.object) moveObject("gltf-" + gn.id, prev);
               continue;
             }
-            if (prev && prev.object) {
-              scene.remove(prev.object);
-            }
-            gltfObjs[gn.id] = { src: gn.src, object: null };
-            (function (id, src, node) {
-              if (!isAllowedSrc(src)) return;
-              loadGltfLoader(THREE)
-                .then(function (GLTFLoader) {
-                  var loader = new GLTFLoader();
-                  loader.load(
-                    src,
-                    function (gltf) {
-                      if (!gltfObjs[id] || gltfObjs[id].src !== src) return;
-                      var obj = gltf && gltf.scene ? gltf.scene : null;
-                      if (!obj) return;
-                      placeGltfObject(obj, node);
-                      scene.add(obj);
-                      gltfObjs[id].object = obj;
-                    },
-                    undefined,
-                    function () {}
-                  );
-                })
-                .catch(function () {});
-            })(gn.id, gn.src, gn);
+            if (prev) removeGltf(gn.id);
+            if (isAllowedSrc(gn.src)) loadGltf((gltfObjs[gn.id] = { src: gn.src, node: gn, object: null, idle: 0 }));
           }
           for (var gid in gltfObjs) {
-            if (!keep[gid]) {
-              if (gltfObjs[gid].object) scene.remove(gltfObjs[gid].object);
-              delete gltfObjs[gid];
-            }
+            if (!keep[gid]) removeGltf(gid);
           }
+        }
+
+        function loadGltf(entry) {
+          var id = entry.node.id;
+          pending++;
+          loadGltfLoader(THREE)
+            .then(function (GLTFLoader) {
+              return new Promise(function (resolve, reject) {
+                new GLTFLoader().load(entry.src, resolve, undefined, reject);
+              });
+            })
+            .then(function (gltf) {
+              if (running && gltfObjs[id] === entry) {
+                entry.object = gltf.scene;
+                scene.add(entry.object);
+                moveObject("gltf-" + id, entry);
+              }
+              loaded();
+            })
+            .catch(function (err) {
+              loaded("model " + id + " did not load: " + entry.src + " (" + err.message + ")");
+            });
         }
 
         function disposeMesh(entry) {
           try {
-            entry.mesh.geometry.dispose();
+            entry.object.geometry.dispose();
             entry.mat.dispose();
           } catch (e) {}
         }
@@ -533,41 +715,35 @@
                 roughness: 0.35,
               });
               entry = meshes[n.id] = {
-                mesh: new THREE.Mesh(geometryFor(THREE, shape), mat),
+                object: new THREE.Mesh(geometryFor(THREE, shape), mat),
                 mat: mat,
                 shape: shape,
+                idle: 0,
               };
-              scene.add(entry.mesh);
+              scene.add(entry.object);
             } else if (shape !== entry.shape) {
               try {
-                entry.mesh.geometry.dispose();
+                entry.object.geometry.dispose();
               } catch (e) {}
-              entry.mesh.geometry = geometryFor(THREE, shape);
+              entry.object.geometry = geometryFor(THREE, shape);
               entry.shape = shape;
             }
             entry.node = n;
             applyMeshMaterial(entry, n);
-            applyRotation(entry.mesh, n.rotation);
-            entry.authoredRotation = !!n.rotation;
-            applyScale(entry.mesh, n.scale);
-            if (n.position) {
-              entry.mesh.position.set(n.position[0], n.position[1], n.position[2]);
-            }
-            entry.mesh.userData.node_id = n.id;
-            entry.mesh.userData.pickable = n.pickable === true;
+            moveObject("mesh-" + n.id, entry);
+            entry.object.userData.node_id = n.id;
+            entry.object.userData.pickable = n.pickable === true;
           }
           for (var id in meshes) {
             if (!keep[id]) {
-              scene.remove(meshes[id].mesh);
+              scene.remove(meshes[id].object);
               disposeMesh(meshes[id]);
               delete meshes[id];
+              forget("mesh-" + id);
             }
           }
         }
 
-        applyMeshes(plan);
-        applyTextures(plan);
-        applyGltfNodes(plan);
         var lastHit = null;
         var raycaster = new THREE.Raycaster();
         var pointer = new THREE.Vector2();
@@ -575,7 +751,7 @@
         function hitFromEvent(ev) {
           var targets = [];
           for (var id in meshes) {
-            if (meshes[id].mesh.userData.pickable) targets.push(meshes[id].mesh);
+            if (meshes[id].object.userData.pickable) targets.push(meshes[id].object);
           }
           if (!targets.length) return null;
           var rect = renderer.domElement.getBoundingClientRect();
@@ -613,19 +789,6 @@
         }
         renderer.domElement.addEventListener("pointerdown", onPointerDown);
 
-        var running = true;
-        function frame() {
-          if (!running) return;
-          requestAnimationFrame(frame);
-          for (var id in meshes) {
-            if (meshes[id].authoredRotation) continue;
-            meshes[id].mesh.rotation.y += 0.008;
-            meshes[id].mesh.rotation.x += 0.003;
-          }
-          renderer.render(scene, camera);
-        }
-        frame();
-
         var ro = null;
         if (typeof ResizeObserver !== "undefined") {
           ro = new ResizeObserver(function () {
@@ -634,17 +797,33 @@
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h, false);
+            requestFrame();
           });
           ro.observe(el);
         }
 
+        var io = null;
+        if (typeof IntersectionObserver !== "undefined") {
+          io = new IntersectionObserver(function (seen) {
+            visible = seen[seen.length - 1].isIntersecting;
+            requestFrame();
+          });
+          io.observe(el);
+        }
+        if (calm.addEventListener) calm.addEventListener("change", requestFrame);
+
         function applyPlan(next) {
+          applyStage(next);
           applyCameraNode(next);
           applyLights(next);
           applyMeshes(next);
           applyTextures(next);
           applyGltfNodes(next);
+          fitShadows();
+          requestFrame();
         }
+        applyPlan(plan);
+        loaded();
 
         return {
           apply: applyPlan,
@@ -672,6 +851,10 @@
             running = false;
             renderer.domElement.removeEventListener("pointerdown", onPointerDown);
             if (ro) ro.disconnect();
+            if (io) io.disconnect();
+            if (calm.removeEventListener) calm.removeEventListener("change", requestFrame);
+            clearLights();
+            if (room) room.dispose();
             for (var mid in meshes) disposeMesh(meshes[mid]);
             try {
               renderer.dispose();
@@ -684,11 +867,14 @@
               }
             }
             for (var gid in gltfObjs) {
-              if (gltfObjs[gid].object) scene.remove(gltfObjs[gid].object);
+              removeGltf(gid);
             }
             el.innerHTML = "";
           },
         };
+      }).catch(function (err) {
+        setState(el, "error");
+        throw err;
       });
     },
     update: function (handle, props) {

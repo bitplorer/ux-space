@@ -238,6 +238,31 @@ assert space("s").node("n", shape="torus").plan()["graph"]["nodes"][0]["shape"] 
 Soft 2 `box` / `sphere` / `plane` / `cylinder` KEEP. Catalog names
 (`icosahedron`, `dodecahedron`, `torusKnot`, `capsule`, …) fail closed.
 
+## Soft 11 — `stage`, `turn`, light `intensity`
+
+From `tests/test_stage.py`. A model on the page's own background, which sways,
+and which glides when a later Plan moves it:
+
+```python
+from ux_space import space
+
+graph = (
+    space("stage")
+    .host("stage-3d")
+    .stage(background="transparent", shadows=True, reflections=True, ease=900)
+    .light("key", light="directional", intensity=2, position=(-2, 4, 3))
+    .gltf("prop", src="/models/prop.glb", turn={"speed": 0.03, "limit": 0.08})
+)
+assert graph.plan()["graph"]["stage"]["ease"] == 900
+```
+
+The host element carries `data-space-state`: `loading`, then `ready`, or `error`
+if three.js or a model did not load. So a still image can stand there until the model does:
+
+```css
+[data-channel-bridge-package="ux-space"]:not([data-space-state="ready"]) { background: url(/still.webp) center / contain no-repeat }
+```
+
 ## Runnable composition
 
 [examples/soft_surface/plan.py](../../examples/soft_surface/plan.py)

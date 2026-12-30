@@ -96,7 +96,7 @@ disclosure.
 
 ```text
 Plan + apply() ops  ──►  uxBridge.register("ux-space", { mount, update, call })
-                         day-1 engine: three.js CDN
+                         day-1 engine: three.js, in peers/threejs/vendor
                          later engine: canvas / WebGL / other lib
                          Soft 5 leftover: peers/canvas proves the swap
                          day-1 remains peers/threejs
@@ -357,3 +357,15 @@ HOLD: full geometry catalog (`icosahedron` / `dodecahedron` /
 Peers as taught product, Cap-on-ops, zero-Peer, renaming motion,
 sixth Cap Host, generic pointer stack, useFrame, OrbitControls dump,
 GLTFLoader dump as public API.
+
+## 16. Soft 11
+
+`Graph.stage(background=, shadows=, reflections=, ease=)`, `turn=` on
+`.node` / `.gltf`, `intensity=` on `.light`. Additive IR v1: a Plan without
+them is the same Plan and looks the same. How a thing moves is data in the
+Plan; the Peer runs it. That is not `useFrame`, not a timeline and not
+ux-motion's presence plans. three.js is a file of `peers/threejs`, so a page
+needs no other site.
+
+HOLD: hdr environment files, light and shadow catalogs, animation clips of a
+model, post-processing.

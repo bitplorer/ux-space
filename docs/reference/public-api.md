@@ -36,10 +36,11 @@ Frozen builders (`ux_space/core/_graph.py`):
 | Method | Soft | Notes |
 |--------|------|-------|
 | `host(host_id)` | 1 | Non-empty string |
-| `node(id, *, shape="box", color=, position=, rotation=, scale=, material=, pickable=)` | 1–4, 6, 10 | Mesh. `shape` Soft 2 + Soft 10. No `kind=` |
+| `stage(*, background=, shadows=, reflections=, ease=)` | 11 | The whole graph. See [plan-ir.md](plan-ir.md) |
+| `node(id, *, shape="box", color=, position=, rotation=, scale=, material=, pickable=, turn=)` | 1–4, 6, 10, 11 | Mesh. `shape` Soft 2 + Soft 10. No `kind=` |
 | `camera(id, *, camera="perspective", position=, rotation=, orbit=, pan=, zoom=)` | 3, 4, 7 | Not `.node(..., kind=)` |
-| `light(id, *, light="ambient", color=, position=)` | 3 | Lights stay position / color |
-| `gltf(id, *, src=, position=, rotation=, scale=)` | 9 | `src` required at validate |
+| `light(id, *, light="ambient", color=, intensity=, position=)` | 3, 11 | |
+| `gltf(id, *, src=, position=, rotation=, scale=, turn=)` | 9, 11 | `src` required at validate |
 | `texture(id, *, src=)` | 9 | `src` required at validate |
 | `plan()` | 1 | Validates IR v1 |
 | `apply(*, host=)` | 1 | Result dict via `to_result(apply(...))` |
