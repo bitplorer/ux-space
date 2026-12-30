@@ -20,8 +20,8 @@ assert plan["graph"]["nodes"][0]["id"] == "hero"
 
 ops = apply(graph)
 result = to_result(ops)
-assert ops[0]["op"] == "bridge.call"
-assert ops[0]["method"] == "apply"
+assert ops[0]["op"] == "bridge.update"
+assert ops[0]["props"] == {"plan": plan}
 assert ops[0]["package"] == "ux-space"
 assert "cap" not in ops[0]
 assert "meta" not in ops[0]
@@ -216,7 +216,7 @@ plan = graph.plan()
 assert plan["graph"]["nodes"][0]["kind"] == "texture"
 assert plan["graph"]["nodes"][1]["kind"] == "gltf"
 ops = apply(graph)
-assert ops[0]["method"] == "apply"
+assert ops[0]["props"] == {"plan": plan}
 ```
 
 `javascript:` / `file:` / `blob:` `src` fail closed. `https://…` and

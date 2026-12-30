@@ -26,7 +26,7 @@ PYTHONPATH=. python examples/soft_surface/plan.py
 ```
 
 Boots a dev Channel, registers the `space.*` actions, mints a Cap for each
-and dispatches it. Prints the Plan, each `bridge.call` op, and the refusal
+and dispatches it. Prints the Plan, each bridge op, and the refusal
 of an Intent without a Cap. The token is not copied onto Result ops
 (`ops[].meta.cap` is disclosure).
 

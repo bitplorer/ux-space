@@ -10,15 +10,15 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from ux_space import space
+from ux_space import apply, space
 from ux_space.peers.threejs import adapter_path
 
 HARNESS = Path(__file__).resolve().parent / "js" / "threejs_peer_harness.js"
 
 
-def _run(mount_plan: dict, update_plan: dict) -> dict:
+def _run(mount_plan: dict, update_props: dict) -> dict:
     out = subprocess.run(
-        ["node", str(HARNESS), adapter_path(), json.dumps(mount_plan), json.dumps(update_plan)],
+        ["node", str(HARNESS), adapter_path(), json.dumps(mount_plan), json.dumps(update_props)],
         capture_output=True,
         text=True,
         timeout=30,
@@ -38,9 +38,9 @@ class ThreejsPeerExecTests(unittest.TestCase):
             .node("c", shape="torus", position=(-1, 0, 0))
             .plan()
         )
-        two = space("stage").host("stage-3d").node("c", shape="cone").node("d").plan()
+        two = space("stage").host("stage-3d").node("c", shape="cone").node("d")
 
-        scene = _run(three, two)
+        scene = _run(three, apply(two)[0]["props"])
 
         self.assertEqual(scene["mount"], ["a", "b", "c"])
         self.assertEqual(sorted(scene["update"]), ["c", "d"])

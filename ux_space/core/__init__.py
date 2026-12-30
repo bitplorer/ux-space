@@ -8,7 +8,6 @@ from ux_space.core._contract import CONTRACT
 from ux_space.core._graph import Graph, space
 from ux_space.core._ir import PlanError, validate_plan
 from ux_space.core._ops import (
-    APPLY_METHOD,
     OP_APPLY,
     OP_CALL,
     OP_MOUNT,
@@ -34,7 +33,6 @@ from ux_space.core._version import API_VERSION, IR_VERSION, PEER_VERSION, __vers
 
 __all__ = [
     "API_VERSION",
-    "APPLY_METHOD",
     "CONTRACT",
     "IR_VERSION",
     "OP_APPLY",

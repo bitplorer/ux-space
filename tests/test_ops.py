@@ -5,9 +5,7 @@ from __future__ import annotations
 import unittest
 
 from ux_space import (
-    APPLY_METHOD,
     OP_APPLY,
-    OP_CALL,
     OP_MOUNT,
     OP_UPDATE,
     PACKAGE,
@@ -29,14 +27,11 @@ class OpsTests(unittest.TestCase):
         self.assertEqual(len(ops), 1)
         op = ops[0]
         self.assertEqual(op["op"], OP_APPLY)
-        self.assertEqual(op["op"], OP_CALL)
-        self.assertEqual(op["op"], "bridge.call")
-        self.assertEqual(op["method"], APPLY_METHOD)
-        self.assertEqual(op["method"], "apply")
+        self.assertEqual(op["op"], "bridge.update")
         self.assertEqual(op["id"], "stage-3d")
         self.assertEqual(op["package"], PACKAGE)
         self.assertEqual(op["package"], "ux-space")
-        self.assertEqual(op["args"][0]["id"], "stage")
+        self.assertEqual(op["props"]["plan"]["id"], "stage")
         self.assertNotIn("meta", op)
         self.assertNotIn("cap", op)
 
@@ -49,7 +44,7 @@ class OpsTests(unittest.TestCase):
         graph = space("stage").host("h").node("n")
         result = to_result(apply(graph), action="space.apply")
         self.assertTrue(result["ok"])
-        self.assertEqual(result["ops"][0]["op"], "bridge.call")
+        self.assertEqual(result["ops"][0]["op"], "bridge.update")
         self.assertEqual(result["meta"]["action"], "space.apply")
 
     def test_mount_and_update_builders(self) -> None:

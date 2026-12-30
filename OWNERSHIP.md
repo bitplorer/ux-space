@@ -10,7 +10,7 @@
 
 ```text
 ux-space    GRAPH      space() / Graph → Plan IR v1 (additive JSON)
-            VERB       apply(graph, host=) → bridge.call method=apply
+            VERB       apply(graph, host=) → bridge.update props={plan}
                        Soft 6 leftover: pick(hit, host=) → method=pick
                        Soft 7 leftover: orbit/pan/zoom (host=) → method=orbit|pan|zoom
             PEER       thin adapter applies Result ops

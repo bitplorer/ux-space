@@ -124,6 +124,6 @@ if __name__ == "__main__":
     ):
         cap = ch.mint(action, args)
         op = ch.registry.dispatch({"action": action, "args": args, "cap": cap}).ops[0]
-        print(action, op["op"], op["method"], op["package"], cap in repr(op))
+        print(action, op["op"], op.get("method"), op["package"], cap in repr(op))
     print("without Cap:", ch.registry.dispatch({"action": "space.apply", "args": {}}).error.code)
     print(host_html("stage-3d", plan=plan)[:80], "...")

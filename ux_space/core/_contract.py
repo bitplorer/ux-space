@@ -11,8 +11,7 @@ CONTRACT = {
     "ir": IR_VERSION,
     "facade": "ux_space",
     "package": PACKAGE,
-    "op.apply": "bridge.call",
-    "apply.method": "apply",
+    "op.apply": "bridge.update",
     "peer": PEER,
     "laws": (
         "Package is ux-space / import ux_space. Never name anything public ux-scene.",
