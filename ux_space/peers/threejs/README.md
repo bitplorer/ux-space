@@ -22,8 +22,8 @@ Thin Channel bridge adapter. CDN three.js is OK for day-1.
   `TorusGeometry`). Soft 2 names KEEP. Not the catalog.
   Mesh nodes still apply without those fields.
 
-`mount` reads optional `props.plan`. `call(..., "apply", [plan])` is the
-Cap-gated verb the Python side emits. `update` forwards `props.plan`.
+`mount` reads optional `props.plan`. `update` takes `props.plan`:
+what the Cap-gated verb `apply` sends.
 
 Day-1 default. Soft 5 leftover: [`../canvas/`](../canvas/) proves the
 swap under the same `ux-space` register. Core Graph API does not change.
