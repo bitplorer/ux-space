@@ -106,9 +106,9 @@ class SoftSurfaceExampleTests(unittest.TestCase):
         plan = validate_plan(soft_surface().plan())
         by_id = _nodes_by_id(plan)
         self.assertEqual(by_id["stripe"]["kind"], "texture")
-        self.assertEqual(by_id["stripe"]["src"], "stripe.png")
+        self.assertEqual(by_id["stripe"]["src"], "/assets/stripe.png")
         self.assertEqual(by_id["prop"]["kind"], "gltf")
-        self.assertEqual(by_id["prop"]["src"], "prop.gltf")
+        self.assertEqual(by_id["prop"]["src"], "/assets/prop.gltf")
         self.assertEqual(by_id["prop"]["position"], [0.6, 0.2, 0.8])
         self.assertEqual(by_id["box"]["material"]["map"], "stripe")
 
@@ -193,6 +193,11 @@ class SoftSurfaceExampleTests(unittest.TestCase):
                 "/ux-space/ux-space.js",
             ):
                 self.assertIn(f'<script src="{script}"></script>', app, name)
+
+    def test_named_files_exist(self) -> None:
+        for node in soft_surface().plan()["graph"]["nodes"]:
+            if "src" in node:
+                self.assertTrue((EXAMPLE / node["src"].lstrip("/")).is_file(), node["src"])
 
     def test_features_stays_empty(self) -> None:
         feature_py = list((PKG / "features").glob("*.py"))
