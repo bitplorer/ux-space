@@ -19,6 +19,8 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
 
 - The Apply button of both example apps works: their pages now load
   `ux-channel.js`, which sends the action.
+- `examples/soft_surface` has the texture and the glTF model that its scene
+  names, in `assets/`. Before, both answered 404.
 
 ## 0.1.0a2 — 2026-12-31
 

@@ -25,6 +25,7 @@ STATIC = Path(adapter_path()).resolve().parent
 
 app = FastAPI(title="ux-space soft-surface")
 app.mount("/ux-space", StaticFiles(directory=str(STATIC)), name="ux-space")
+app.mount("/assets", StaticFiles(directory=str(Path(__file__).parent / "assets")), name="assets")
 
 ch = boot(
     app,
@@ -50,16 +51,7 @@ register_actions(ch, soft_surface(), host="stage-3d")
 def index():
     graph = soft_surface()
     host = host_html("stage-3d", plan=graph.plan(), class_name="viewport")
-    control = ""
-    if hasattr(ch, "control"):
-        try:
-            attrs = ch.control(ACTIONS["apply"])
-            as_dict = getattr(attrs, "as_dict", None)
-            if callable(as_dict):
-                pairs = " ".join(f'{k}="{v}"' for k, v in as_dict().items())
-                control = f"<button type='button' {pairs}>Apply</button>"
-        except Exception:
-            control = "<p>Channel.control unavailable — Plan still authored in Python.</p>"
+    control = f"<button type='button' {ch.control(ACTIONS['apply'])}>Apply</button>"
     return f"""<!doctype html>
 <html lang="en"><head>
   <meta charset="utf-8"/>

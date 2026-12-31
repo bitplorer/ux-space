@@ -40,10 +40,10 @@ def soft_surface() -> Graph:
         )
         .light("fill", light="ambient", color="#f8fafc")
         .light("key", light="directional", color="#fff7ed", position=(4, 6, 3))
-        .texture("stripe", src="stripe.png")
+        .texture("stripe", src="/assets/stripe.png")
         .gltf(
             "prop",
-            src="prop.gltf",
+            src="/assets/prop.gltf",
             position=(0.6, 0.2, 0.8),
             rotation=(0.0, 0.4, 0.0),
             scale=0.45,
