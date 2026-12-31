@@ -41,7 +41,7 @@ Install from GitHub: the packages are not on PyPI yet.
 
 ```bash
 pip install "ux-space @ git+https://github.com/bitplorer/ux-space.git"
-# Channel.boot demos:
+# Channel(...) demos:
 pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"
 # or from this tree:
 pip install -e .

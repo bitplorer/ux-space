@@ -11,7 +11,7 @@ modules.
 | Channel owns | This door |
 |--------------|-----------|
 | Cap mint (`CapService.mint` / `ch.control`) | Forwards; never HMAC-signs |
-| `Channel.boot` | `ux_space.wire.boot` when `ux-channel` is installed |
+| `Channel(...)` | `ux_space.wire.boot` when `ux-channel` is installed |
 | `mount_channel` | `ux_space.wire.mount_channel` pass-through |
 | Intent verify | Not reimplemented |
 

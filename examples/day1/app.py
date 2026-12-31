@@ -1,4 +1,4 @@
-"""Day-1 Channel.boot demo. Isolation: Channel only through ux_space.wire.
+"""Day-1 Channel(...) demo. Isolation: Channel only through ux_space.wire.
 
     pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git" fastapi uvicorn
     PYTHONPATH=. uvicorn examples.day1.app:app --host 127.0.0.1 --port 8080
