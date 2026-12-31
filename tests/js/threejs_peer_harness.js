@@ -36,6 +36,7 @@ globalThis.THREE = {
   PerspectiveCamera: function () { Obj.call(this); this.updateProjectionMatrix = function () {}; },
   WebGLRenderer: function () {
     this.domElement = { style: {}, addEventListener: function () {}, removeEventListener: function () {} };
+    this.shadowMap = {};
     this.setPixelRatio = this.setSize = this.render = this.dispose = function () {};
   },
   AmbientLight: Obj,

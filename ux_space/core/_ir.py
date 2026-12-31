@@ -167,6 +167,24 @@ def _keep_unknown(node: Mapping[str, Any], out: dict[str, Any]) -> dict[str, Any
     return out
 
 
+def _opt_turn(node: Mapping[str, Any], ctx: str) -> dict[str, Any] | None:
+    if "turn" not in node:
+        return None
+    val = node["turn"]
+    if not isinstance(val, Mapping):
+        raise PlanError(f"{ctx}: turn must be an object")
+    speed = _opt_num(val, "speed", f"{ctx}.turn")
+    if speed is None:
+        raise PlanError(f"{ctx}.turn: speed is required")
+    out: dict[str, Any] = {"speed": speed}
+    limit = _opt_num(val, "limit", f"{ctx}.turn")
+    if limit is not None:
+        if limit <= 0:
+            raise PlanError(f"{ctx}.turn: limit must be a positive number")
+        out["limit"] = limit
+    return _keep_unknown(val, out)
+
+
 def _validate_mesh_node(node: Mapping[str, Any], nid: str, ctx: str) -> dict[str, Any]:
     shape = node.get("shape", "box")
     if not isinstance(shape, str) or shape not in SHAPES:
@@ -190,6 +208,9 @@ def _validate_mesh_node(node: Mapping[str, Any], nid: str, ctx: str) -> dict[str
     pickable = _opt_bool(node, "pickable", ctx)
     if pickable is not None:
         out["pickable"] = pickable
+    turn = _opt_turn(node, ctx)
+    if turn is not None:
+        out["turn"] = turn
     return _keep_unknown(node, out)
 
 
@@ -240,6 +261,13 @@ def _opt_pan(node: Mapping[str, Any], ctx: str) -> dict[str, Any] | None:
     return out
 
 
+def _opt_from_zero(obj: Mapping[str, Any], key: str, ctx: str) -> float | None:
+    val = _opt_num(obj, key, ctx)
+    if val is not None and val < 0:
+        raise PlanError(f"{ctx}: {key} must be 0 or more")
+    return val
+
+
 def _opt_zoom(node: Mapping[str, Any], ctx: str) -> float | None:
     if "zoom" not in node:
         return None
@@ -287,6 +315,9 @@ def _validate_gltf_node(node: Mapping[str, Any], nid: str, ctx: str) -> dict[str
     scale = _opt_scale(node, ctx)
     if scale is not None:
         out["scale"] = scale
+    turn = _opt_turn(node, ctx)
+    if turn is not None:
+        out["turn"] = turn
     return _keep_unknown(node, out)
 
 
@@ -304,6 +335,9 @@ def _validate_light_node(node: Mapping[str, Any], nid: str, ctx: str) -> dict[st
     color = _opt_str(node, "color", ctx)
     if color is not None:
         out["color"] = color
+    intensity = _opt_from_zero(node, "intensity", ctx)
+    if intensity is not None:
+        out["intensity"] = intensity
     pos = _opt_position(node, ctx)
     if pos is not None:
         out["position"] = pos
@@ -328,6 +362,18 @@ def _validate_node(node: Mapping[str, Any], ctx: str) -> dict[str, Any]:
     return _validate_mesh_node(node, nid, ctx)
 
 
+def _validate_stage(stage: Any, ctx: str) -> dict[str, Any]:
+    if not isinstance(stage, Mapping):
+        raise PlanError(f"{ctx} must be an object")
+    known = {
+        "background": _opt_str(stage, "background", ctx),
+        "shadows": _opt_bool(stage, "shadows", ctx),
+        "reflections": _opt_bool(stage, "reflections", ctx),
+        "ease": _opt_from_zero(stage, "ease", ctx),
+    }
+    return _keep_unknown(stage, {k: v for k, v in known.items() if v is not None})
+
+
 def _validate_graph(graph: Mapping[str, Any], ctx: str) -> dict[str, Any]:
     if not isinstance(graph, Mapping):
         raise PlanError(f"{ctx} must be an object")
@@ -344,6 +390,8 @@ def _validate_graph(graph: Mapping[str, Any], ctx: str) -> dict[str, Any]:
     host = _opt_str(graph, "host", ctx)
     if host is not None:
         out["host"] = host
+    if "stage" in graph:
+        out["stage"] = _validate_stage(graph["stage"], f"{ctx}.stage")
     for key, val in graph.items():
         if key not in out:
             out[key] = val

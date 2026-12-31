@@ -29,6 +29,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+# For ux_space.document. The same commit as ux-compose main.
+document = ["ux-dom @ git+https://github.com/bitplorer/ux-dom.git@e934994bedbf58638940c00e58f4b9ef20963360"]
 # ux-channel main with ctx.verified (#69), args-free ctx.principal (#76) and late adapters (#483, #485).
 channel = [
   "ux-channel @ git+https://github.com/bitplorer/ux-channel@f207b12b84c0578795210e6ec269f560040a0afc#subdirectory=python",
@@ -44,4 +46,4 @@ Changelog = "https://github.com/bitplorer/ux-space/blob/main/CHANGELOG.md"
 include = ["ux_space*"]
 
 [tool.setuptools.package-data]
-ux_space = ["py.typed", "peers/threejs/*.js", "peers/canvas/*.js"]
+ux_space = ["py.typed", "peers/threejs/*.js", "peers/threejs/vendor/*", "peers/canvas/*.js"]

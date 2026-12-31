@@ -82,7 +82,7 @@ Success: printed `plan hero` then `bridge.update ux-space` then `False False`.
 ## 3. Peer apply (no browser required to author)
 
 The day-1 Peer is `ux_space/peers/threejs/ux-space.js`. It registers as
-**`ux-space`** (wrapping three.js from CDN) so the product surface is not
+**`ux-space`** (wrapping three.js, which is in the package) so the product surface is not
 the Channel demo name `"three"`.
 
 Same ops apply to the Soft 5 leftover canvas Peer (`peers/canvas`) or

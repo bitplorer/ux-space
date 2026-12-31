@@ -37,17 +37,37 @@ class Graph:
     Texture composes with Soft 8 via ``material.map`` (texture node id).
     Soft 10 leftover: ``node(..., shape=)`` accepts thin additive
     ``cone`` / ``torus`` — Soft 2 fluency, not a second Graph.
+    Soft 11: ``stage(background=, shadows=, reflections=, ease=)`` for the
+    whole graph, ``turn=`` on ``node`` / ``gltf``, ``light(..., intensity=)``.
     """
 
     def __init__(self, gid: str | None = None) -> None:
         self._id = gid or f"space-{uuid4().hex[:10]}"
         self._host: str | None = None
+        self._stage: dict[str, Any] = {}
         self._nodes: list[dict[str, Any]] = []
 
     def host(self, host_id: str) -> "Graph":
         if not isinstance(host_id, str) or not host_id.strip():
             raise ValueError("host must be a non-empty string")
         self._host = host_id.strip()
+        return self
+
+    def stage(
+        self,
+        *,
+        background: str | None = None,
+        shadows: bool | None = None,
+        reflections: bool | None = None,
+        ease: float | None = None,
+    ) -> "Graph":
+        """How the whole graph is shown.
+
+        ``background`` is a color or ``"transparent"``. ``ease`` is the time in ms in
+        which a later Plan's position, rotation, scale and camera are reached.
+        """
+        given = {"background": background, "shadows": shadows, "reflections": reflections, "ease": ease}
+        self._stage.update({k: v for k, v in given.items() if v is not None})
         return self
 
     def node(
@@ -61,6 +81,7 @@ class Graph:
         scale: float | list[float] | tuple[float, float, float] | None = None,
         material: dict[str, Any] | None = None,
         pickable: bool | None = None,
+        turn: dict[str, float] | None = None,
         **extra: Any,
     ) -> "Graph":
         if not isinstance(nid, str) or not nid.strip():
@@ -78,6 +99,8 @@ class Graph:
             item["material"] = material
         if pickable is not None:
             item["pickable"] = pickable
+        if turn is not None:
+            item["turn"] = turn
         item.update(extra)
         self._nodes.append(item)
         return self
@@ -121,6 +144,7 @@ class Graph:
         *,
         light: str = "ambient",
         color: str | None = None,
+        intensity: float | None = None,
         position: list[float] | tuple[float, float, float] | None = None,
         **extra: Any,
     ) -> "Graph":
@@ -129,6 +153,8 @@ class Graph:
         item: dict[str, Any] = {"kind": KIND_LIGHT, "id": nid.strip(), "light": light}
         if color is not None:
             item["color"] = color
+        if intensity is not None:
+            item["intensity"] = intensity
         if position is not None:
             item["position"] = list(position)
         item.update(extra)
@@ -143,6 +169,7 @@ class Graph:
         position: list[float] | tuple[float, float, float] | None = None,
         rotation: list[float] | tuple[float, float, float] | None = None,
         scale: float | list[float] | tuple[float, float, float] | None = None,
+        turn: dict[str, float] | None = None,
         **extra: Any,
     ) -> "Graph":
         if not isinstance(nid, str) or not nid.strip():
@@ -156,6 +183,8 @@ class Graph:
             item["rotation"] = rotation
         if scale is not None:
             item["scale"] = scale
+        if turn is not None:
+            item["turn"] = turn
         item.update(extra)
         self._nodes.append(item)
         return self
@@ -176,6 +205,8 @@ class Graph:
         graph: dict[str, Any] = {"kind": KIND_GRAPH, "nodes": [dict(n) for n in self._nodes]}
         if self._host:
             graph["host"] = self._host
+        if self._stage:
+            graph["stage"] = self._stage
         return validate_plan(
             {
                 "v": IR_VERSION,
