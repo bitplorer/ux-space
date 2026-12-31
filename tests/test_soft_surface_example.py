@@ -183,6 +183,17 @@ class SoftSurfaceExampleTests(unittest.TestCase):
         self.assertNotIn("scene()", app)
         self.assertNotIn("ux-scene", app)
 
+    def test_example_pages_load_the_clients_they_need(self) -> None:
+        """ux-channel.js sends the button, ux-bridge.js applies the answer."""
+        for name in ("day1", "soft_surface"):
+            app = (ROOT / "examples" / name / "app.py").read_text(encoding="utf-8")
+            for script in (
+                "/ux-channel/static/ux-channel.js",
+                "/ux-channel/static/ux-bridge.js",
+                "/ux-space/ux-space.js",
+            ):
+                self.assertIn(f'<script src="{script}"></script>', app, name)
+
     def test_features_stays_empty(self) -> None:
         feature_py = list((PKG / "features").glob("*.py"))
         self.assertEqual(feature_py, [])

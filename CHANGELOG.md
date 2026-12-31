@@ -15,6 +15,11 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
 
 ## Unreleased
 
+### Fixed
+
+- The Apply button of both example apps works: their pages now load
+  `ux-channel.js`, which sends the action.
+
 ## 0.1.0a2 — 2026-12-31
 
 ### Security
