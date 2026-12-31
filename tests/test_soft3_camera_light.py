@@ -198,7 +198,7 @@ class Soft3LeftoverTeachingTests(unittest.TestCase):
             self.assertIn(".light", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel(...)", text, path)
+            self.assertRegex(text, r"Channel(\.boot|\(\.\.\.\))", path)
             self.assertIn("mount_channel", text, path)
 
     def test_start_here_soft3_oneliner(self) -> None:

@@ -365,7 +365,7 @@ class Soft7LeftoverTeachingTests(unittest.TestCase):
             self.assertIn(".camera", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel(...)", text, path)
+            self.assertRegex(text, r"Channel(\.boot|\(\.\.\.\))", path)
             self.assertIn("mount_channel", text, path)
         ownership = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")
         leftover = ownership.split("## 12. Soft 7 leftover")[1]

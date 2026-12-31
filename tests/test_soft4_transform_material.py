@@ -267,7 +267,7 @@ class Soft4LeftoverTeachingTests(unittest.TestCase):
             self.assertIn("basic", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel(...)", text, path)
+            self.assertRegex(text, r"Channel(\.boot|\(\.\.\.\))", path)
             self.assertIn("mount_channel", text, path)
             self.assertIn("Soft 5", text, path)
         ownership = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")

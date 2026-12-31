@@ -15,6 +15,8 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
 
 ## Unreleased
 
+- **Breaking:** needs an ux-channel where a Channel is made with `Channel(app, ...)`. `ux_space.wire.boot` keeps its name.
+
 ### Security
 
 - Verbs (`apply`, `pick`, `orbit`, `pan`, `zoom`, `Graph.apply`) no
