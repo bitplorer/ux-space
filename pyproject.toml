@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ux-space"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Server-authored space graphs for Python + JSON channels. One graph, one Cap-gated apply, thin Peer."
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -2,7 +2,7 @@
 
 **Audience:** first-time users of this package.
 **Promise:** one graph on the wire in five minutes.
-**Time:** ~5 minutes. Facade **0.1.0a1**, IR v1.
+**Time:** ~5 minutes. Facade **0.1.0a2**, IR v1.
 
 Hard lock + leftover teaching: [OWNERSHIP.md](OWNERSHIP.md).
 Human-readable Soft 1–10: [docs/](docs/).

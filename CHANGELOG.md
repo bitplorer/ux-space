@@ -15,6 +15,8 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
 
 ## Unreleased
 
+## 0.1.0a2 — 2026-12-31
+
 ### Security
 
 - Verbs (`apply`, `pick`, `orbit`, `pan`, `zoom`, `Graph.apply`) no

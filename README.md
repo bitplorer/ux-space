@@ -17,7 +17,7 @@ adapter, not the identity.
 | **pip** | `ux-space` |
 | **Import** | `ux_space` |
 | **CLI** | *none (library)* |
-| **Version** | `0.1.0a1` |
+| **Version** | `0.1.0a2` |
 | **Python** | ≥ 3.14 |
 | **License** | [MIT](LICENSE) |
 

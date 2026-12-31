@@ -3,7 +3,7 @@
 **Diátaxis:** reference. Source: `ux_space/__init__.py` →
 `ux_space.core` only. `wire/` is off this `__all__`.
 
-Library version: `0.1.0a1` (`API_VERSION` / `__version__` /
+Library version: `0.1.0a2` (`API_VERSION` / `__version__` /
 `PEER_VERSION`). Plan IR major: `IR_VERSION` `"1"`.
 
 ## `ux_space.__all__`

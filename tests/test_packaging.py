@@ -21,17 +21,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PackagingTests(unittest.TestCase):
     def test_versions(self) -> None:
-        self.assertEqual(__version__, "0.1.0a1")
-        self.assertEqual(API_VERSION, "0.1.0a1")
-        self.assertEqual(PEER_VERSION, "0.1.0a1")
+        self.assertEqual(__version__, "0.1.0a2")
+        self.assertEqual(API_VERSION, "0.1.0a2")
+        self.assertEqual(PEER_VERSION, "0.1.0a2")
         self.assertEqual(IR_VERSION, "1")
-        self.assertEqual(CONTRACT["api"], "0.1.0a1")
+        self.assertEqual(CONTRACT["api"], "0.1.0a2")
         self.assertEqual(CONTRACT["ir"], "1")
 
     def test_python_floor_is_314(self) -> None:
         text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn('name = "ux-space"', text)
-        self.assertIn('version = "0.1.0a1"', text)
+        self.assertIn('version = "0.1.0a2"', text)
         self.assertIn('requires-python = ">=3.14"', text)
         self.assertIn("Programming Language :: Python :: 3.14", text)
         self.assertIn("ux-channel @ git+https://github.com/bitplorer/ux-channel@cea247a632f7e3545301b95696e8ff423de4f266", text)
