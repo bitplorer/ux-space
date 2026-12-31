@@ -22,8 +22,8 @@ Thin 2D-canvas Peer. Soft 5 leftover: proves the adapter can swap.
 `peers/threejs`). Day-1 default stays threejs — this Peer is the swap
 proof, not a second product name.
 
-`mount` reads optional `props.plan`. `call(..., "apply", [plan])` is the
-Cap-gated verb the Python side emits. `update` forwards `props.plan`.
+`mount` reads optional `props.plan`. `update` takes `props.plan`:
+what the Cap-gated verb `apply` sends.
 `destroy` removes the canvas.
 
 Swap: see [`../README.md`](../README.md). Core Graph API does not change.

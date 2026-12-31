@@ -29,6 +29,14 @@ entries below are historical teaching for Soft 2–10 on `0.1.0a1`
 - The `channel` extra pins ux-channel main `c3fe7c5` (#69, #76). CI
   installs it. Examples dispatch through a dev Channel with minted Caps.
 
+### Changed
+
+- `apply` emits one `bridge.update` with `{"plan": plan}` as props, no
+  longer a `bridge.call`. ux-channel keeps the props of an update for a
+  host whose Peer script is still loading, and dropped the call. The
+  props on the host now follow the scene too. `APPLY_METHOD` and
+  `CONTRACT["apply.method"]` are gone; `OP_APPLY` is `bridge.update`.
+
 ### Fixed
 
 - three.js Peer renders every mesh node of a Plan, not only the first

@@ -218,10 +218,9 @@ class Soft4TransformMaterialTests(unittest.TestCase):
 
     def test_apply_mixed_graph_no_cap_on_ops(self) -> None:
         ops = apply(_mixed())
-        self.assertEqual(ops[0]["op"], "bridge.call")
-        self.assertEqual(ops[0]["method"], "apply")
+        self.assertEqual(ops[0]["op"], "bridge.update")
         self.assertEqual(ops[0]["package"], "ux-space")
-        hero = ops[0]["args"][0]["graph"]["nodes"][3]
+        hero = ops[0]["props"]["plan"]["graph"]["nodes"][3]
         self.assertEqual(hero["rotation"], [0.1, 0.2, 0.3])
         self.assertEqual(hero["material"]["type"], "basic")
         self.assertNotIn("meta", ops[0])

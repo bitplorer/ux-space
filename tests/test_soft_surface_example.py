@@ -112,16 +112,15 @@ class SoftSurfaceExampleTests(unittest.TestCase):
         self.assertEqual(by_id["prop"]["position"], [0.6, 0.2, 0.8])
         self.assertEqual(by_id["box"]["material"]["map"], "stripe")
 
-    def test_apply_bridge_call_cap_absent_from_ops_and_result(self) -> None:
+    def test_apply_bridge_update_cap_absent_from_ops_and_result(self) -> None:
         ops = apply(soft_surface())
         result = to_result(ops)
         self.assertEqual(len(ops), 1)
         op = ops[0]
-        self.assertEqual(op["op"], "bridge.call")
-        self.assertEqual(op["method"], "apply")
+        self.assertEqual(op["op"], "bridge.update")
         self.assertEqual(op["package"], "ux-space")
         self.assertEqual(op["id"], "stage-3d")
-        self.assertEqual(op["args"][0]["id"], "soft-surface")
+        self.assertEqual(op["props"]["plan"]["id"], "soft-surface")
         self.assertNotIn("meta", op)
         self.assertNotIn("cap", op)
         self.assertNotIn('"cap"', json.dumps(ops))
@@ -139,7 +138,8 @@ class SoftSurfaceExampleTests(unittest.TestCase):
             env=env,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        for method in ("apply", "pick", "orbit", "pan", "zoom"):
+        self.assertIn("space.apply bridge.update None ux-space False", proc.stdout)
+        for method in ("pick", "orbit", "pan", "zoom"):
             self.assertIn(f"space.{method} bridge.call {method} ux-space False", proc.stdout)
         self.assertIn("without Cap: unauthorized", proc.stdout)
 

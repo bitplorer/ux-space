@@ -1,5 +1,5 @@
 // Runs the three.js Peer under node with a minimal THREE stand-in (no WebGL).
-// argv: <adapter path> <mount plan JSON> <update plan JSON>
+// argv: <adapter path> <mount plan JSON> <update props JSON>
 // Prints the node_ids of the meshes in the scene after mount and after update.
 "use strict";
 
@@ -71,7 +71,7 @@ THREE.Scene = function () { realScene.call(this); scene = this; };
 var el = { style: {}, innerHTML: "", appendChild: function () {} };
 adapter.mount(el, { plan: JSON.parse(process.argv[3]) }).then(function (handle) {
   var mounted = meshIds(scene);
-  adapter.update(handle, { plan: JSON.parse(process.argv[4]) });
+  adapter.update(handle, JSON.parse(process.argv[4]));
   process.stdout.write(JSON.stringify({ mount: mounted, update: meshIds(scene) }));
   handle.destroy();
 });

@@ -342,10 +342,9 @@ class Soft9LoadersTests(unittest.TestCase):
     def test_apply_loader_graph_no_cap_on_ops(self) -> None:
         ops = apply(_mixed())
         result = to_result(ops)
-        self.assertEqual(ops[0]["op"], "bridge.call")
-        self.assertEqual(ops[0]["method"], "apply")
+        self.assertEqual(ops[0]["op"], "bridge.update")
         self.assertEqual(ops[0]["package"], "ux-space")
-        nodes = ops[0]["args"][0]["graph"]["nodes"]
+        nodes = ops[0]["props"]["plan"]["graph"]["nodes"]
         kinds = [n["kind"] for n in nodes]
         self.assertEqual(kinds, ["camera", "light", "light", "texture", "gltf", "node"])
         self.assertEqual(nodes[3]["src"], "albedo.png")

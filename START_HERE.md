@@ -68,11 +68,11 @@ print(plan["kind"], plan["graph"]["nodes"][0]["id"])
 
 # Verbs are plan builders. Clients reach them only as Channel actions (§4).
 ops = apply(graph)
-print(ops[0]["op"], ops[0]["method"], ops[0]["package"])
+print(ops[0]["op"], ops[0]["package"])
 print("cap" in ops[0], "meta" in ops[0])
 ```
 
-Success: printed `plan hero` then `bridge.call apply ux-space` then `False False`.
+Success: printed `plan hero` then `bridge.update ux-space` then `False False`.
 
 
 ---

@@ -15,7 +15,7 @@ not dual concurrent Peers as taught product. Day-1 stays threejs.
 
 ## Swap path
 
-Same Plan + same `bridge.call` `{method: "apply", args: [plan]}` ops.
+Same Plan + same `bridge.update` `{props: {plan}}` ops.
 
 1. Keep `uxBridge.register("ux-space", { mount, update, call })`.
 2. Load `peers/canvas/` (or another WebGL / independent Peer lib) instead

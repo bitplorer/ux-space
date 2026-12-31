@@ -59,8 +59,7 @@ graph = (
 # Verbs are plan builders: server code calling them is trusted.
 ops = apply(graph, host="stage-3d")
 result = to_result(ops)
-# result["ops"][0]["op"] == "bridge.call"
-# result["ops"][0]["method"] == "apply"
+# result["ops"][0]["op"] == "bridge.update"
 # result["ops"][0]["package"] == "ux-space"
 ```
 

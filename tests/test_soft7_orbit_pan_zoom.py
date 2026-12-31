@@ -273,10 +273,9 @@ class Soft7OrbitPanZoomTests(unittest.TestCase):
 
     def test_apply_mixed_graph_no_cap_on_ops(self) -> None:
         ops = apply(_mixed())
-        self.assertEqual(ops[0]["op"], "bridge.call")
-        self.assertEqual(ops[0]["method"], "apply")
+        self.assertEqual(ops[0]["op"], "bridge.update")
         self.assertEqual(ops[0]["package"], "ux-space")
-        eye = ops[0]["args"][0]["graph"]["nodes"][0]
+        eye = ops[0]["props"]["plan"]["graph"]["nodes"][0]
         self.assertEqual(eye["orbit"]["azimuth"], 0.4)
         self.assertEqual(eye["pan"]["y"], 0.2)
         self.assertEqual(eye["zoom"], 5.0)

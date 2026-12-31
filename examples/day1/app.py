@@ -74,7 +74,7 @@ def index():
 </head><body>
 <main>
   <h1>ux-space day-1</h1>
-  <p>Graph → space.apply → <code>bridge.call</code> → Peer <code>ux-space</code>.</p>
+  <p>Graph → space.apply → <code>bridge.update</code> → Peer <code>ux-space</code>.</p>
   {host}
   {control}
 </main>

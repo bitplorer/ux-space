@@ -10,7 +10,7 @@ PYTHONPATH=. python examples/day1/plan.py
 ```
 
 Boots a dev Channel, registers the `space.*` actions, mints a Cap for
-`space.apply` and dispatches it. Prints the Plan, the `bridge.call` op
+`space.apply` and dispatches it. Prints the Plan, the `bridge.update` op
 (the Cap is not on it), and the refusal of an Intent without a Cap.
 
 ## 2. Channel.boot (optional extra)
