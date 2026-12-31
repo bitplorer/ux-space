@@ -96,9 +96,9 @@ print(host_html("stage-3d", plan=graph.plan()))
 
 ---
 
-## 4. Channel.boot / compose
+## 4. Channel(...) / compose
 
-Cap mint, `Channel.boot`, and `mount_channel` stay Channel. Product code
+Cap mint, `Channel(...)`, and `mount_channel` stay Channel. Product code
 imports Channel only through `ux_space.wire` or a compose `wire/` door.
 
 ```python

@@ -30,7 +30,7 @@ and dispatches it. Prints the Plan, each `bridge.call` op, and the refusal
 of an Intent without a Cap. The token is not copied onto Result ops
 (`ops[].meta.cap` is disclosure).
 
-## 2. Channel.boot (optional extra)
+## 2. Channel(...) (optional extra)
 
 ```bash
 pip install 'ux-space[channel]' fastapi uvicorn
@@ -54,6 +54,6 @@ Swap steps: [`ux_space/peers/README.md`](../../ux_space/peers/README.md).
 ## Isolation / Cap
 
 - Product never imports `ux_channel` except through `ux_space.wire`
-- Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`)
+- Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`)
 - Channel verifies each `space.*` action's Cap; ux-space does no authorization and the token never rides ops/Result
 - Never `scene()` / `ux-scene`

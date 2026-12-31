@@ -1,6 +1,6 @@
 """Isolation door — the only place this package may import ux_channel.
 
-Off the top-level ``ux_space.__all__``. Cap mint, Channel.boot, and
+Off the top-level ``ux_space.__all__``. Cap mint, Channel(...), and
 mount_channel stay Channel. This Soft does not host Caps.
 """
 
@@ -33,10 +33,10 @@ ACTIONS = {method: f"space.{method}" for method in ("apply", "pick", "orbit", "p
 
 
 def boot(app: Any = None, **kwargs: Any) -> Any:
-    """Channel.boot — Cap Host stays Channel."""
+    """Channel(...) — Cap Host stays Channel."""
     from ux_channel import Channel
 
-    return Channel.boot(app, **kwargs)
+    return Channel(app, **kwargs)
 
 
 def mount_channel(app: Any, registry: Any, **kwargs: Any) -> Any:

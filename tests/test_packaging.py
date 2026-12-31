@@ -64,7 +64,7 @@ class PackagingTests(unittest.TestCase):
         text = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")
         self.assertIn("HARD", text)
         self.assertIn("Peer-as-adapter", text)
-        self.assertIn("Channel.boot", text)
+        self.assertIn("Channel(...)", text)
         self.assertIn("mount_channel", text)
         self.assertIn("ux-scene", text)
         self.assertIn("wire/", text)

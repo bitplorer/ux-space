@@ -280,7 +280,7 @@ class Soft6LeftoverTeachingTests(unittest.TestCase):
             self.assertIn("node_id", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel.boot", text, path)
+            self.assertIn("Channel(...)", text, path)
             self.assertIn("mount_channel", text, path)
         ownership = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")
         leftover = ownership.split("## 11. Soft 6 leftover")[1]

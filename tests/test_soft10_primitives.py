@@ -338,7 +338,7 @@ class Soft10LeftoverTeachingTests(unittest.TestCase):
             self.assertIn("cylinder", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel.boot", text, path)
+            self.assertIn("Channel(...)", text, path)
             self.assertIn("mount_channel", text, path)
         ownership = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")
         leftover = ownership.split("## 15. Soft 10 leftover")[1]

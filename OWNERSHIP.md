@@ -17,7 +17,7 @@ ux-space    GRAPH      space() / Graph → Plan IR v1 (additive JSON)
                        day-1: peers/threejs registers as "ux-space"
                        swap-proof: peers/canvas registers as "ux-space"
 
-ux-channel  CAP HOST   Cap mint · Channel.boot · mount_channel · Intent verify
+ux-channel  CAP HOST   Cap mint · Channel(...) · mount_channel · Intent verify
             BRIDGE     bridge.mount / bridge.update / bridge.call
 
 ux-motion   scene()    presence/transition plans — dual door; do not alias
@@ -58,7 +58,7 @@ ux-compose  PRODUCT    wire/ Isolation door for Channel
 5. **Isolation.** Product never imports `ux_channel` outside a compose-style
    `wire/` door (`ux_space.wire` here). `core/` and `features/` never import
    Channel.
-6. **Cap Host.** Cap mint / `Channel.boot` / `mount_channel` KEEP on Channel.
+6. **Cap Host.** Cap mint / `Channel(...)` / `mount_channel` KEEP on Channel.
    Do not invent a second Cap Host. ux-space does no authorization: the
    Channel Host verifies the Cap **server-side** for each `space.*` action. The token must
    not ride the Result (`ops[].meta.cap` is disclosure). Peer does not need it.
@@ -111,7 +111,7 @@ Swap steps: [ux_space/peers/README.md](ux_space/peers/README.md).
 ## 4. Isolation / wire
 
 ```text
-app / compose  →  ux_space.wire  →  ux_channel  (Channel.boot, mount_channel)
+app / compose  →  ux_space.wire  →  ux_channel  (Channel(...), mount_channel)
                →  ux_space       →  core only
 ```
 
@@ -142,7 +142,7 @@ thin geometry map. Graph / `space()` / Cap-gated `apply()` unchanged.
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap` is
 disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth.
 
 HOLD: R3F, materials catalog, dual Peers, Cap-on-ops, zero-Peer,
@@ -159,7 +159,7 @@ lights when present; Soft 2 mesh nodes still work. No second Graph API.
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap` is
 disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth. Soft 2 SHAPES KEEP (`box` / `sphere` / `plane` /
 `cylinder`).
 
@@ -179,7 +179,7 @@ when `material` is absent. No second Graph API. No lookAt/controls/orbit.
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap` is
 disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth. Soft 2 SHAPES KEEP (`box` / `sphere` / `plane` /
 `cylinder`). Soft 3 camera/light KEEP (`perspective` / `ambient` /
 `directional`).
@@ -201,7 +201,7 @@ and is not dual concurrent Peers as taught product. Graph / Plan IR /
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap` is
 disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth. Soft 2 SHAPES KEEP (`box` / `sphere` / `plane` /
 `cylinder`). Soft 3 camera/light KEEP (`perspective` / `ambient` /
 `directional`). Soft 4 rotation/scale + `material` `{basic}` KEEP.
@@ -223,7 +223,7 @@ or Cap Host. No second Graph API. `features/` stays empty.
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap`
 is disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth. Soft 2 SHAPES KEEP (`box` / `sphere` / `plane` /
 `cylinder`). Soft 3 camera/light KEEP (`perspective` / `ambient` /
 `directional`). Soft 4 rotation/scale + `material` `{basic}` KEEP.
@@ -251,7 +251,7 @@ second Graph API. `features/` stays empty.
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap`
 is disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth. Soft 2 SHAPES KEEP (`box` / `sphere` / `plane` /
 `cylinder`). Soft 3 camera/light KEEP (`perspective` / `ambient` /
 `directional`). Soft 4 rotation/scale + `material` `{basic}` KEEP.
@@ -281,7 +281,7 @@ ops/Result. No loaders, primitives, or R3F. `features/` stays empty.
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap`
 is disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth. Soft 2 SHAPES KEEP (`box` / `sphere` / `plane` /
 `cylinder`). Soft 3 camera/light KEEP (`perspective` / `ambient` /
 `directional`). Soft 4 rotation/scale + `material` `{basic}` KEEP.
@@ -313,7 +313,7 @@ No second Graph API. `features/` stays empty.
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap`
 is disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth. Soft 2 SHAPES KEEP (`box` / `sphere` / `plane` /
 `cylinder`). Soft 3 camera/light KEEP (`perspective` / `ambient` /
 `directional`). Soft 4 rotation/scale + `material` `{basic}` KEEP.
@@ -342,7 +342,7 @@ stays empty.
 
 KEEP: Isolation `wire/` only; Cap NEVER on ops/Result (`ops[].meta.cap`
 is disclosure); Peer-as-adapter `ux-space` not `three`; never `scene()` /
-`ux-scene`; Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`);
+`ux-scene`; Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`);
 `core/` stays truth. Soft 2 SHAPES KEEP (`box` / `sphere` / `plane` /
 `cylinder`). Soft 3 camera/light KEEP (`perspective` / `ambient` /
 `directional`). Soft 4 rotation/scale + `material` `{basic}` KEEP.

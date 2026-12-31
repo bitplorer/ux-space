@@ -39,7 +39,7 @@ Repo: [bitplorer/ux-space](https://github.com/bitplorer/ux-space)
 
 ```bash
 pip install ux-space
-# Channel.boot demos:
+# Channel(...) demos:
 pip install 'ux-space[channel]'
 # or from this tree:
 pip install -e .
