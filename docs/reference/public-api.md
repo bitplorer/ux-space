@@ -3,7 +3,7 @@
 **Diátaxis:** reference. Source: `ux_space/__init__.py` →
 `ux_space.core` only. `wire/` is off this `__all__`.
 
-Library version: `0.1.0a1` (`API_VERSION` / `__version__` /
+Library version: `0.1.0a2` (`API_VERSION` / `__version__` /
 `PEER_VERSION`). Plan IR major: `IR_VERSION` `"1"`.
 
 ## `ux_space.__all__`
@@ -11,7 +11,7 @@ Library version: `0.1.0a1` (`API_VERSION` / `__version__` /
 | Export | Role |
 |--------|------|
 | `space`, `Graph` | One scene graph |
-| `apply` | Cap-gated verb → `bridge.call` method `apply` |
+| `apply` | Cap-gated verb → `bridge.update` with the plan as props; it also reaches a host whose Peer script is not there yet |
 | `pick` | Cap-gated verb → `bridge.call` method `pick` |
 | `orbit`, `pan`, `zoom` | Cap-gated verbs → methods `orbit` / `pan` / `zoom` |
 | `mount`, `update` | Channel-compatible bridge op builders (not verbs) |
@@ -21,7 +21,7 @@ Library version: `0.1.0a1` (`API_VERSION` / `__version__` /
 | `PlanError` | Fail closed |
 | `API_VERSION`, `IR_VERSION`, `PEER_VERSION`, `__version__` | Versions |
 | `OP_MOUNT`, `OP_UPDATE`, `OP_CALL`, `OP_APPLY` | Bridge op type strings |
-| `APPLY_METHOD`, `PICK_METHOD`, `ORBIT_METHOD`, `PAN_METHOD`, `ZOOM_METHOD` | `bridge.call` methods |
+| `PICK_METHOD`, `ORBIT_METHOD`, `PAN_METHOD`, `ZOOM_METHOD` | `bridge.call` methods |
 
 Banned public names (`tests/test_isolation.py`): `scene`, `Scene`,
 `ux_scene`, `Channel`, `CapService`, `CapMachine`, `mint`.
@@ -50,13 +50,13 @@ There is no `Graph.scene`, `Graph.load`, `Graph.cone`, `Graph.torus`,
 
 ## Verbs
 
-Verbs are plan builders: no Cap, no authorization. Each emits one
-`bridge.call`. Clients reach them only as the Channel actions
+Verbs are plan builders: no Cap, no authorization. `apply` emits one
+`bridge.update`, the others one `bridge.call`. Clients reach them only as the Channel actions
 `register_actions` adds (see the Isolation door below).
 
 | Function | Args | `method` | Payload |
 |----------|------|----------|---------|
-| `apply(graph, *, host=, package=PACKAGE)` | Graph or plan mapping | `apply` | `[plan]` |
+| `apply(graph, *, host=, package=PACKAGE)` | Graph or plan mapping | none | props `{plan}` |
 | `pick(hit, *, host=, package=PACKAGE)` | `hit` mapping | `pick` | `[{node_id, point?}]` |
 | `orbit(orbit, *, host=, package=PACKAGE)` | `{azimuth? and/or polar?}` | `orbit` | same |
 | `pan(pan, *, host=, package=PACKAGE)` | `{x? and/or y?}` | `pan` | same |
@@ -94,7 +94,7 @@ from ux_space.wire import boot, apply, space, mount_channel, as_channel_result
 `space.pan`, `space.zoom` (payload from the Intent args). Channel verifies
 each Intent's Cap for exactly that action name. It raises `ValueError` on a
 registry with `require_cap=False`.
-Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`).
+Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`).
 See [ux_space/wire/README.md](../../ux_space/wire/README.md).
 
 ## Page door (off `__all__`)

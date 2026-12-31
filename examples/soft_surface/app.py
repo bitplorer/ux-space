@@ -1,6 +1,6 @@
-"""Soft-surface Channel.boot demo. Isolation: Channel only through ux_space.wire.
+"""Soft-surface Channel(...) demo. Isolation: Channel only through ux_space.wire.
 
-    pip install 'ux-space[channel]' fastapi uvicorn
+    pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git" fastapi uvicorn
     PYTHONPATH=. uvicorn examples.soft_surface.app:app --host 127.0.0.1 --port 8080
 
 Cap mint stays Channel (`ch.control`). This Soft applies the leftover graph.
@@ -73,7 +73,7 @@ def index():
 <main>
   <h1>ux-space soft-surface</h1>
   <p>Public <code>space()</code> / <code>Graph</code> → Cap-gated <code>apply</code> →
-     <code>bridge.call</code> → day-1 Peer <code>ux-space</code> (threejs).</p>
+     <code>bridge.update</code> → day-1 Peer <code>ux-space</code> (threejs).</p>
   <p>Soft 2 SHAPES · Soft 10 <code>cone</code> / <code>torus</code> ·
      Soft 3 camera/light · Soft 4 rotation/scale +
      <code>material.type=basic</code> · Soft 8 <code>standard</code> ·
@@ -82,6 +82,7 @@ def index():
   {host}
   {control}
 </main>
+<script src="/ux-channel/static/ux-channel.js"></script>
 <script src="/ux-channel/static/ux-bridge.js"></script>
 <script src="/ux-space/ux-space.js"></script>
 </body></html>"""

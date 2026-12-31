@@ -14,10 +14,10 @@ adapter, not the identity.
 
 | Layer | Name |
 |-------|------|
-| **PyPI / pip** | `ux-space` |
+| **pip** | `ux-space` |
 | **Import** | `ux_space` |
 | **CLI** | *none (library)* |
-| **Version** | `0.1.0a1` |
+| **Version** | `0.1.0a2` |
 | **Python** | ≥ 3.14 |
 | **License** | [MIT](LICENSE) |
 
@@ -37,10 +37,12 @@ Repo: [bitplorer/ux-space](https://github.com/bitplorer/ux-space)
 
 ## Install
 
+Install from GitHub: the packages are not on PyPI yet.
+
 ```bash
-pip install ux-space
-# Channel.boot demos:
-pip install 'ux-space[channel]'
+pip install "ux-space @ git+https://github.com/bitplorer/ux-space.git"
+# Channel(...) demos:
+pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"
 # or from this tree:
 pip install -e .
 python -c "from ux_space import space; print(space('x').node('a').plan()['id'])"
@@ -59,8 +61,7 @@ graph = (
 # Verbs are plan builders: server code calling them is trusted.
 ops = apply(graph, host="stage-3d")
 result = to_result(ops)
-# result["ops"][0]["op"] == "bridge.call"
-# result["ops"][0]["method"] == "apply"
+# result["ops"][0]["op"] == "bridge.update"
 # result["ops"][0]["package"] == "ux-space"
 ```
 

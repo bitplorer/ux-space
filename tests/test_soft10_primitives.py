@@ -242,10 +242,9 @@ class Soft10PrimitivesTests(unittest.TestCase):
     def test_apply_mixed_graph_no_cap_on_ops(self) -> None:
         ops = apply(_mixed())
         result = to_result(ops)
-        self.assertEqual(ops[0]["op"], "bridge.call")
-        self.assertEqual(ops[0]["method"], "apply")
+        self.assertEqual(ops[0]["op"], "bridge.update")
         self.assertEqual(ops[0]["package"], "ux-space")
-        nodes = ops[0]["args"][0]["graph"]["nodes"]
+        nodes = ops[0]["props"]["plan"]["graph"]["nodes"]
         self.assertEqual(nodes[5]["shape"], "cone")
         self.assertEqual(nodes[6]["shape"], "torus")
         self.assertNotIn("meta", ops[0])
@@ -338,7 +337,7 @@ class Soft10LeftoverTeachingTests(unittest.TestCase):
             self.assertIn("cylinder", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel.boot", text, path)
+            self.assertRegex(text, r"Channel(\.boot|\(\.\.\.\))", path)
             self.assertIn("mount_channel", text, path)
         ownership = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")
         leftover = ownership.split("## 15. Soft 10 leftover")[1]

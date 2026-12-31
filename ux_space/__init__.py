@@ -4,7 +4,7 @@
 
     graph = space("stage").host("stage-3d").node("hero", shape="box", color="#6366f1")
     result = graph.apply()
-    # result == {"ok": True, "ops": [{"op": "bridge.call", "method": "apply", ...}]}
+    # result == {"ok": True, "ops": [{"op": "bridge.update", "props": {"plan": ...}, ...}]}
 
 Public names come from ``ux_space.core`` only. ``wire/`` is the Isolation
 door (off this ``__all__``). Never ``scene()`` — that name is ux-motion.
@@ -12,7 +12,6 @@ door (off this ``__all__``). Never ``scene()`` — that name is ux-motion.
 
 from ux_space.core import (
     API_VERSION,
-    APPLY_METHOD,
     CONTRACT,
     IR_VERSION,
     OP_APPLY,
@@ -47,7 +46,6 @@ from ux_space.core import (
 
 __all__ = [
     "API_VERSION",
-    "APPLY_METHOD",
     "CONTRACT",
     "IR_VERSION",
     "OP_APPLY",

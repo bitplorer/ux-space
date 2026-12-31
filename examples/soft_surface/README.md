@@ -21,19 +21,19 @@ parked. `features/` stays empty.
 ## 1. In-process Channel
 
 ```bash
-pip install 'ux-space[channel]'
+pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"
 PYTHONPATH=. python examples/soft_surface/plan.py
 ```
 
 Boots a dev Channel, registers the `space.*` actions, mints a Cap for each
-and dispatches it. Prints the Plan, each `bridge.call` op, and the refusal
+and dispatches it. Prints the Plan, each bridge op, and the refusal
 of an Intent without a Cap. The token is not copied onto Result ops
 (`ops[].meta.cap` is disclosure).
 
-## 2. Channel.boot (optional extra)
+## 2. Channel(...) (optional extra)
 
 ```bash
-pip install 'ux-space[channel]' fastapi uvicorn
+pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git" fastapi uvicorn
 PYTHONPATH=. uvicorn examples.soft_surface.app:app --host 127.0.0.1 --port 8080
 ```
 
@@ -54,6 +54,6 @@ Swap steps: [`ux_space/peers/README.md`](../../ux_space/peers/README.md).
 ## Isolation / Cap
 
 - Product never imports `ux_channel` except through `ux_space.wire`
-- Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`)
+- Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`)
 - Channel verifies each `space.*` action's Cap; ux-space does no authorization and the token never rides ops/Result
 - Never `scene()` / `ux-scene`

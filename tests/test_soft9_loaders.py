@@ -342,10 +342,9 @@ class Soft9LoadersTests(unittest.TestCase):
     def test_apply_loader_graph_no_cap_on_ops(self) -> None:
         ops = apply(_mixed())
         result = to_result(ops)
-        self.assertEqual(ops[0]["op"], "bridge.call")
-        self.assertEqual(ops[0]["method"], "apply")
+        self.assertEqual(ops[0]["op"], "bridge.update")
         self.assertEqual(ops[0]["package"], "ux-space")
-        nodes = ops[0]["args"][0]["graph"]["nodes"]
+        nodes = ops[0]["props"]["plan"]["graph"]["nodes"]
         kinds = [n["kind"] for n in nodes]
         self.assertEqual(kinds, ["camera", "light", "light", "texture", "gltf", "node"])
         self.assertEqual(nodes[3]["src"], "albedo.png")
@@ -449,7 +448,7 @@ class Soft9LeftoverTeachingTests(unittest.TestCase):
             self.assertIn("apply", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel.boot", text, path)
+            self.assertRegex(text, r"Channel(\.boot|\(\.\.\.\))", path)
             self.assertIn("mount_channel", text, path)
         ownership = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")
         leftover = ownership.split("## 14. Soft 9 leftover")[1]

@@ -171,10 +171,9 @@ class Soft5PeerSwapTests(unittest.TestCase):
         self.assertFalse(hasattr(Graph, "sphere"))
         self.assertFalse(hasattr(Graph, "box"))
         ops = apply(_mixed())
-        self.assertEqual(ops[0]["op"], "bridge.call")
-        self.assertEqual(ops[0]["method"], "apply")
+        self.assertEqual(ops[0]["op"], "bridge.update")
         self.assertEqual(ops[0]["package"], "ux-space")
-        hero = ops[0]["args"][0]["graph"]["nodes"][3]
+        hero = ops[0]["props"]["plan"]["graph"]["nodes"][3]
         self.assertEqual(hero["shape"], "box")
         self.assertEqual(hero["rotation"], [0.1, 0.2, 0.3])
         self.assertEqual(hero["material"]["type"], "basic")
@@ -223,7 +222,7 @@ class Soft5LeftoverTeachingTests(unittest.TestCase):
             self.assertIn("swap", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel.boot", text, path)
+            self.assertRegex(text, r"Channel(\.boot|\(\.\.\.\))", path)
             self.assertIn("mount_channel", text, path)
             self.assertIn("dual", lowered, path)
         ownership = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")

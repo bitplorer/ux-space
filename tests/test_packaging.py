@@ -21,20 +21,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PackagingTests(unittest.TestCase):
     def test_versions(self) -> None:
-        self.assertEqual(__version__, "0.1.0a1")
-        self.assertEqual(API_VERSION, "0.1.0a1")
-        self.assertEqual(PEER_VERSION, "0.1.0a1")
+        self.assertEqual(__version__, "0.1.0a2")
+        self.assertEqual(API_VERSION, "0.1.0a2")
+        self.assertEqual(PEER_VERSION, "0.1.0a2")
         self.assertEqual(IR_VERSION, "1")
-        self.assertEqual(CONTRACT["api"], "0.1.0a1")
+        self.assertEqual(CONTRACT["api"], "0.1.0a2")
         self.assertEqual(CONTRACT["ir"], "1")
 
     def test_python_floor_is_314(self) -> None:
         text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn('name = "ux-space"', text)
-        self.assertIn('version = "0.1.0a1"', text)
+        self.assertIn('version = "0.1.0a2"', text)
         self.assertIn('requires-python = ">=3.14"', text)
         self.assertIn("Programming Language :: Python :: 3.14", text)
-        self.assertIn("ux-channel @ git+https://github.com/bitplorer/ux-channel@c3fe7c5e627e2568ac5a84f9660227a768d65fb5", text)
+        self.assertIn("ux-channel @ git+https://github.com/bitplorer/ux-channel@f207b12b84c0578795210e6ec269f560040a0afc", text)
         self.assertNotIn("Programming Language :: Python :: 3.10", text)
         self.assertNotIn("Programming Language :: Python :: 3.11", text)
         self.assertNotIn("Programming Language :: Python :: 3.12", text)
@@ -64,7 +64,7 @@ class PackagingTests(unittest.TestCase):
         text = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")
         self.assertIn("HARD", text)
         self.assertIn("Peer-as-adapter", text)
-        self.assertIn("Channel.boot", text)
+        self.assertIn("Channel(...)", text)
         self.assertIn("mount_channel", text)
         self.assertIn("ux-scene", text)
         self.assertIn("wire/", text)

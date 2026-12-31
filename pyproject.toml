@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ux-space"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Server-authored space graphs for Python + JSON channels. One graph, one Cap-gated apply, thin Peer."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -30,10 +30,10 @@ dependencies = []
 
 [project.optional-dependencies]
 # For ux_space.document. The same commit as ux-compose main.
-document = ["ux-dom @ git+https://github.com/bitplorer/ux-dom.git@7a3489941c47af2c587dda1ab4887dde91a8003d"]
-# ux-channel main with ctx.verified (#69) and args-free ctx.principal (#76).
+document = ["ux-dom @ git+https://github.com/bitplorer/ux-dom.git@e934994bedbf58638940c00e58f4b9ef20963360"]
+# ux-channel main with ctx.verified (#69), args-free ctx.principal (#76) and late adapters (#483, #485).
 channel = [
-  "ux-channel @ git+https://github.com/bitplorer/ux-channel@c3fe7c5e627e2568ac5a84f9660227a768d65fb5#subdirectory=python",
+  "ux-channel @ git+https://github.com/bitplorer/ux-channel@f207b12b84c0578795210e6ec269f560040a0afc#subdirectory=python",
 ]
 dev = ["pytest>=8"]
 

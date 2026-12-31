@@ -58,7 +58,8 @@ class ChannelActionTests(unittest.TestCase):
                     r = self._dispatch(ch, action, args, cap)
                     self.assertTrue(r.ok, r.error)
                     (op,) = r.ops
-                    self.assertEqual((op["op"], op["method"], op["id"]), ("bridge.call", method, "stage-3d"))
+                    want = ("bridge.update", None) if method == "apply" else ("bridge.call", method)
+                    self.assertEqual((op["op"], op.get("method"), op["id"]), (*want, "stage-3d"))
                     self.assertNotIn(cap, repr(r.ops))
 
     def test_cap_for_one_action_cannot_invoke_another(self) -> None:

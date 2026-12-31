@@ -6,7 +6,7 @@
 
 ## What stays
 
-Same Plan + same `bridge.call` `{method: "apply", args: [plan]}` ops
+Same Plan + same `bridge.update` `{props: {plan}}` ops
 from `ux_space.apply`. Product surface stays **`ux-space`**.
 
 Day-1 default stays `ux_space/peers/threejs/ux-space.js`.

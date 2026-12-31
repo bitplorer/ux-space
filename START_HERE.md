@@ -2,7 +2,7 @@
 
 **Audience:** first-time users of this package.
 **Promise:** one graph on the wire in five minutes.
-**Time:** ~5 minutes. Facade **0.1.0a1**, IR v1.
+**Time:** ~5 minutes. Facade **0.1.0a2**, IR v1.
 
 Hard lock + leftover teaching: [OWNERSHIP.md](OWNERSHIP.md).
 Human-readable Soft 1–10: [docs/](docs/).
@@ -53,8 +53,10 @@ Seat: **Python Plan / Ops → Channel Result → thin Peer apply.**
 
 ## 2. Five minutes
 
+Install from GitHub: the packages are not on PyPI yet.
+
 ```bash
-pip install ux-space
+pip install "ux-space @ git+https://github.com/bitplorer/ux-space.git"
 # or from this tree:
 pip install -e .
 ```
@@ -68,11 +70,11 @@ print(plan["kind"], plan["graph"]["nodes"][0]["id"])
 
 # Verbs are plan builders. Clients reach them only as Channel actions (§4).
 ops = apply(graph)
-print(ops[0]["op"], ops[0]["method"], ops[0]["package"])
+print(ops[0]["op"], ops[0]["package"])
 print("cap" in ops[0], "meta" in ops[0])
 ```
 
-Success: printed `plan hero` then `bridge.call apply ux-space` then `False False`.
+Success: printed `plan hero` then `bridge.update ux-space` then `False False`.
 
 
 ---
@@ -96,9 +98,9 @@ print(host_html("stage-3d", plan=graph.plan()))
 
 ---
 
-## 4. Channel.boot / compose
+## 4. Channel(...) / compose
 
-Cap mint, `Channel.boot`, and `mount_channel` stay Channel. Product code
+Cap mint, `Channel(...)`, and `mount_channel` stay Channel. Product code
 imports Channel only through `ux_space.wire` or a compose `wire/` door.
 
 ```python

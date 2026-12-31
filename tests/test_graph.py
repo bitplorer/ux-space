@@ -23,7 +23,7 @@ class GraphTests(unittest.TestCase):
     def test_apply_on_graph(self) -> None:
         result = space("stage").host("h").node("n").apply()
         self.assertTrue(result["ok"])
-        self.assertEqual(result["ops"][0]["method"], "apply")
+        self.assertEqual(result["ops"][0]["op"], "bridge.update")
         self.assertEqual(result["ops"][0]["id"], "h")
 
     def test_empty_graph_fails(self) -> None:

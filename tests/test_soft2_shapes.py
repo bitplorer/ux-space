@@ -94,10 +94,9 @@ class Soft2ShapesTests(unittest.TestCase):
     def test_apply_shape_unchanged_no_cap_on_ops(self) -> None:
         graph = space("stage").host("stage-3d").node("hero", shape="sphere")
         ops = apply(graph)
-        self.assertEqual(ops[0]["op"], "bridge.call")
-        self.assertEqual(ops[0]["method"], "apply")
+        self.assertEqual(ops[0]["op"], "bridge.update")
         self.assertEqual(ops[0]["package"], "ux-space")
-        self.assertEqual(ops[0]["args"][0]["graph"]["nodes"][0]["shape"], "sphere")
+        self.assertEqual(ops[0]["props"]["plan"]["graph"]["nodes"][0]["shape"], "sphere")
         self.assertNotIn("meta", ops[0])
         self.assertNotIn("cap", ops[0])
 
@@ -138,7 +137,7 @@ class Soft2LeftoverTeachingTests(unittest.TestCase):
             self.assertIn("not the full three.js catalog", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel.boot", text, path)
+            self.assertRegex(text, r"Channel(\.boot|\(\.\.\.\))", path)
             self.assertIn("mount_channel", text, path)
 
     def test_start_here_soft2_oneliner(self) -> None:

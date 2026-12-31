@@ -1,6 +1,6 @@
 """Soft-surface leftover tour: public space() / Graph + Cap-gated apply.
 
-    pip install 'ux-space[channel]'
+    pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"
     PYTHONPATH=. python examples/soft_surface/plan.py
 
 Soft 2–5 leftovers on the day-1 spine. Running it boots an in-process dev
@@ -124,6 +124,6 @@ if __name__ == "__main__":
     ):
         cap = ch.mint(action, args)
         op = ch.registry.dispatch({"action": action, "args": args, "cap": cap}).ops[0]
-        print(action, op["op"], op["method"], op["package"], cap in repr(op))
+        print(action, op["op"], op.get("method"), op["package"], cap in repr(op))
     print("without Cap:", ch.registry.dispatch({"action": "space.apply", "args": {}}).error.code)
     print(host_html("stage-3d", plan=plan)[:80], "...")

@@ -112,16 +112,15 @@ class SoftSurfaceExampleTests(unittest.TestCase):
         self.assertEqual(by_id["prop"]["position"], [0.6, 0.2, 0.8])
         self.assertEqual(by_id["box"]["material"]["map"], "stripe")
 
-    def test_apply_bridge_call_cap_absent_from_ops_and_result(self) -> None:
+    def test_apply_bridge_update_cap_absent_from_ops_and_result(self) -> None:
         ops = apply(soft_surface())
         result = to_result(ops)
         self.assertEqual(len(ops), 1)
         op = ops[0]
-        self.assertEqual(op["op"], "bridge.call")
-        self.assertEqual(op["method"], "apply")
+        self.assertEqual(op["op"], "bridge.update")
         self.assertEqual(op["package"], "ux-space")
         self.assertEqual(op["id"], "stage-3d")
-        self.assertEqual(op["args"][0]["id"], "soft-surface")
+        self.assertEqual(op["props"]["plan"]["id"], "soft-surface")
         self.assertNotIn("meta", op)
         self.assertNotIn("cap", op)
         self.assertNotIn('"cap"', json.dumps(ops))
@@ -139,7 +138,8 @@ class SoftSurfaceExampleTests(unittest.TestCase):
             env=env,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        for method in ("apply", "pick", "orbit", "pan", "zoom"):
+        self.assertIn("space.apply bridge.update None ux-space False", proc.stdout)
+        for method in ("pick", "orbit", "pan", "zoom"):
             self.assertIn(f"space.{method} bridge.call {method} ux-space False", proc.stdout)
         self.assertIn("without Cap: unauthorized", proc.stdout)
 
@@ -182,6 +182,17 @@ class SoftSurfaceExampleTests(unittest.TestCase):
         self.assertNotIn('uxBridge.register("canvas"', app)
         self.assertNotIn("scene()", app)
         self.assertNotIn("ux-scene", app)
+
+    def test_example_pages_load_the_clients_they_need(self) -> None:
+        """ux-channel.js sends the button, ux-bridge.js applies the answer."""
+        for name in ("day1", "soft_surface"):
+            app = (ROOT / "examples" / name / "app.py").read_text(encoding="utf-8")
+            for script in (
+                "/ux-channel/static/ux-channel.js",
+                "/ux-channel/static/ux-bridge.js",
+                "/ux-space/ux-space.js",
+            ):
+                self.assertIn(f'<script src="{script}"></script>', app, name)
 
     def test_features_stays_empty(self) -> None:
         feature_py = list((PKG / "features").glob("*.py"))

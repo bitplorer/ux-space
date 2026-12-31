@@ -225,10 +225,9 @@ class Soft8MaterialsTests(unittest.TestCase):
     def test_apply_mixed_graph_no_cap_on_ops(self) -> None:
         ops = apply(_mixed())
         result = to_result(ops)
-        self.assertEqual(ops[0]["op"], "bridge.call")
-        self.assertEqual(ops[0]["method"], "apply")
+        self.assertEqual(ops[0]["op"], "bridge.update")
         self.assertEqual(ops[0]["package"], "ux-space")
-        hero = ops[0]["args"][0]["graph"]["nodes"][3]
+        hero = ops[0]["props"]["plan"]["graph"]["nodes"][3]
         self.assertEqual(hero["material"]["type"], "standard")
         self.assertEqual(hero["material"]["metalness"], 0.2)
         self.assertEqual(hero["material"]["roughness"], 0.55)
@@ -314,7 +313,7 @@ class Soft8LeftoverTeachingTests(unittest.TestCase):
             self.assertIn("roughness", lowered, path)
             self.assertIn("wire/", lowered, path)
             self.assertIn("ops[].meta.cap", text, path)
-            self.assertIn("Channel.boot", text, path)
+            self.assertRegex(text, r"Channel(\.boot|\(\.\.\.\))", path)
             self.assertIn("mount_channel", text, path)
         ownership = (ROOT / "OWNERSHIP.md").read_text(encoding="utf-8")
         leftover = ownership.split("## 13. Soft 8 leftover")[1]

@@ -11,8 +11,7 @@ CONTRACT = {
     "ir": IR_VERSION,
     "facade": "ux_space",
     "package": PACKAGE,
-    "op.apply": "bridge.call",
-    "apply.method": "apply",
+    "op.apply": "bridge.update",
     "peer": PEER,
     "laws": (
         "Package is ux-space / import ux_space. Never name anything public ux-scene.",
@@ -21,7 +20,7 @@ CONTRACT = {
         "Day-1: one graph + one Cap-gated verb (apply) + one thin Peer apply.",
         "Three.js is the day-1 Peer adapter, not the identity. Package name wraps three.",
         "Same Ops apply to a future non-Three Peer without changing Graph / space().",
-        "Cap mint stays Channel (ch.control / CapService.mint / Channel.boot / mount_channel).",
+        "Cap mint stays Channel (ch.control / CapService.mint / Channel(...) / mount_channel).",
         "Do not invent a second Cap Host. Verbs do no authorization; clients reach them only as Channel actions space.* whose Cap Channel verifies for that exact action.",
         "Cap is server-side only. apply() must not put the token on ops or Result (no meta.cap).",
         "Product never imports ux_channel outside the compose-style wire/ door.",

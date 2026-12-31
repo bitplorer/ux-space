@@ -1,6 +1,6 @@
 """What a graph becomes on the wire.
 
-apply(graph, host=...) → one ``bridge.call`` (method ``apply``).
+apply(graph, host=...) → one ``bridge.update`` with the plan as props.
 pick(hit, host=...) → one ``bridge.call`` (method ``pick``).
 orbit/pan/zoom(..., host=...) → ``bridge.call`` methods ``orbit`` / ``pan`` / ``zoom``.
 
@@ -26,8 +26,7 @@ from ux_space.core._peer import PACKAGE
 OP_MOUNT = "bridge.mount"
 OP_UPDATE = "bridge.update"
 OP_CALL = "bridge.call"
-OP_APPLY = OP_CALL
-APPLY_METHOD = "apply"
+OP_APPLY = OP_UPDATE
 PICK_METHOD = "pick"
 ORBIT_METHOD = "orbit"
 PAN_METHOD = "pan"
@@ -238,7 +237,10 @@ def apply(
     host: str | None = None,
     package: str = PACKAGE,
 ) -> list[dict[str, Any]]:
-    """The day-1 verb. Returns one ``bridge.call`` (method ``apply``).
+    """The day-1 verb. Returns one ``bridge.update`` with the plan as props.
+
+    Not a ``bridge.call``: ux-channel keeps the props of an update for a host
+    whose adapter script is not there yet, and drops a call.
 
     Soft 9 leftover: glTF / texture nodes travel on this same Plan — no
     ``load()`` verb.
@@ -249,10 +251,9 @@ def apply(
         raise ValueError("apply requires host= or plan.graph.host")
     return [
         _op(
-            OP_CALL,
+            OP_APPLY,
             id=hid,
-            method=APPLY_METHOD,
-            args=[plan],
+            props={"plan": plan},
             package=package,
         )
     ]
