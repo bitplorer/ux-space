@@ -11,7 +11,7 @@ modules.
 | Channel owns | This door |
 |--------------|-----------|
 | Cap mint (`CapService.mint` / `ch.control`) | Forwards; never HMAC-signs |
-| `Channel.boot` | `ux_space.wire.boot` when `ux-channel` is installed |
+| `Channel(...)` | `ux_space.wire.boot` when `ux-channel` is installed |
 | `mount_channel` | `ux_space.wire.mount_channel` pass-through |
 | Intent verify | Not reimplemented |
 
@@ -22,4 +22,4 @@ actions in `ACTIONS` (`space.apply` / `space.pick` / `space.orbit` / `space.pan`
 the handler runs, and `register_actions` refuses a registry with `require_cap=False`.
 The token is not copied onto Result ops.
 
-Optional extra: `pip install 'ux-space[channel]'`.
+Optional extra: `pip install "ux-space[channel] @ git+https://github.com/bitplorer/ux-space.git"`.

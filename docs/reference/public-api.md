@@ -3,7 +3,7 @@
 **Diátaxis:** reference. Source: `ux_space/__init__.py` →
 `ux_space.core` only. `wire/` is off this `__all__`.
 
-Library version: `0.1.0a1` (`API_VERSION` / `__version__` /
+Library version: `0.1.0a2` (`API_VERSION` / `__version__` /
 `PEER_VERSION`). Plan IR major: `IR_VERSION` `"1"`.
 
 ## `ux_space.__all__`
@@ -89,7 +89,7 @@ from ux_space.wire import boot, apply, space, mount_channel, as_channel_result
 `space.pan`, `space.zoom` (payload from the Intent args). Channel verifies
 each Intent's Cap for exactly that action name. It raises `ValueError` on a
 registry with `require_cap=False`.
-Cap Host KEEP on Channel (`Channel.boot` / `mount_channel`).
+Cap Host KEEP on Channel (`Channel(...)` / `mount_channel`).
 See [ux_space/wire/README.md](../../ux_space/wire/README.md).
 
 ## Peer contract

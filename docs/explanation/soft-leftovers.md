@@ -9,7 +9,7 @@ stops where it stops. The lock is [OWNERSHIP.md](../../OWNERSHIP.md)
 Python Plan / Ops → Channel Result → thin Peer apply.
 
 ux-space authors one graph and emits Cap-gated bridge ops.
-Channel mints Caps (`Channel.boot` / `mount_channel` / `CapService.mint`).
+Channel mints Caps (`Channel(...)` / `mount_channel` / `CapService.mint`).
 The Peer applies ops. Three.js is the day-1 adapter, not the identity.
 
 Soft 1 is that seat: `space()` / `Graph`, Plan IR v1, Cap-gated `apply`,
