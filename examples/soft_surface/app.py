@@ -82,6 +82,7 @@ def index():
   {host}
   {control}
 </main>
+<script src="/ux-channel/static/ux-channel.js"></script>
 <script src="/ux-channel/static/ux-bridge.js"></script>
 <script src="/ux-space/ux-space.js"></script>
 </body></html>"""
